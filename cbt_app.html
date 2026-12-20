@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本語能力試験 シミュレーター (NAT-TEST / JLPT 5Q-4Q)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="questions_bank.js?v=20261220_v10"></script>
+  <script src="jft_a2_bank.js?v=20261220_v10"></script>
+  <script src="ssw_peternakan_bank.js?v=20261220_v10"></script>
+  <script src="ssw_illustrations.js?v=20261220_v10"></script>
+  <script src="choukai_illustrations.js?v=20261220_v10"></script>
+  <script src="sensei_tracker.js?v=20261220_v10"></script>
+  <script defer src="minna_kotoba_bank.js?v=20261220_v10"></script>
+  <script defer src="minna_pemahaman_bank.js?v=20261220_v10"></script>
+  <script defer src="google_form_kotoba.js?v=20261220_v10"></script>
+  <script defer src="google_form_pemahaman.js?v=20261220_v10"></script>
+  <script defer src="kanji_flashcard_bank.js?v=20261220_v10"></script>
+  <script defer src="kanji_canvas_flashcard.js?v=20261220_v10"></script>
+  <script defer src="google_form_kanji.js?v=20261220_v10"></script>
+  <script defer src="dokkai_harian.js?v=20261220_v10"></script>
+  <script defer src="shukudai_harian.js?v=20261220_v10"></script>
+  <script defer src="daily_bunpou.js?v=20261220_v10"></script>
+  <script defer src="anki_srs.js?v=20261220_v10"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .perspective {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .nihongo {
+      font-family: 'Noto Sans JP', sans-serif;
+      line-height: 1.85;
+    }
+    .hanko-stamp {
+      border: 3.5px double #dc2626;
+      border-radius: 50%;
+      width: 95px;
+      height: 95px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #dc2626;
+      transform: rotate(-7deg);
+      font-weight: 900;
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.2);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #resultModal, #certCard, #certCard * {
+        visibility: visible;
+      }
+      #resultModal {
+        position: static;
+        background: transparent;
+        padding: 0;
+      }
+      #certCard {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 24px;
+        background: #fcfaf2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  
+    ruby {
+      ruby-position: over;
+      display: inline-flex;
+      flex-direction: column-reverse;
+      vertical-align: bottom;
+      text-align: center;
+      margin: 0 1px;
+    }
+    rt {
+      display: block;
+      font-size: 0.62em;
+      line-height: 1.1;
+      color: #38bdf8;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+    body.furi-off rt {
+      display: none !important;
+    }
+    body.furi-off ruby {
+      display: inline;
+      margin: 0;
+    }
+
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-3 md:p-6 antialiased selection:bg-blue-600 selection:text-white">
+  
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- Top Navigation / Brand Header -->
+    <header class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center text-2xl shadow-lg shadow-red-500/20">
+          🎌
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="badgeExamType" class="px-2 py-0.5 text-xs font-black rounded-md bg-red-600 text-white tracking-wider">MARATON 80 SOAL</span>
+            <span class="text-xs text-slate-400 font-medium">✨ Sensei CBT • N5 &amp; N4</span>
+          </div>
+          <h1 class="text-lg md:text-xl font-black text-white tracking-wide font-['Noto_Sans_JP',sans-serif] flex items-center gap-2"><span>日本語能力試験</span> <span class="text-rose-400 font-extrabold text-sm md:text-base bg-rose-500/10 px-2 py-0.5 rounded-lg border border-rose-500/30">シミュレーター</span></h1>
+        </div>
+      </div>
+
+      <!-- Controls: Level Selector + Exam Format Selector + Timer + Action -->
+      <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-between md:justify-end">
+        <!-- Dashboard & Otak AI Button -->
+        <button onclick="openDashboardModal()" class="px-3 py-1.5 rounded-xl border border-purple-500/60 bg-purple-600/30 hover:bg-purple-600 text-purple-200 hover:text-white text-xs font-extrabold transition-all flex items-center gap-1.5 shadow-md shadow-purple-900/30 active:scale-95">
+          <span class="text-sm">🧠</span>
+          <span>Progres &amp; Otak AI</span>
+        </button>
+
+        <!-- Dedicated Radar Kelemahan Button in Main Top Navbar -->
+        <button onclick="window.SenseiTracker && window.SenseiTracker.openProgressModal()" class="px-3 py-1.5 rounded-xl border border-rose-500/70 bg-gradient-to-r from-rose-600/40 via-red-600/40 to-amber-600/40 hover:from-rose-600 hover:to-amber-600 text-rose-200 hover:text-white text-xs font-black transition-all flex items-center gap-1.5 shadow-lg shadow-rose-950/40 active:scale-95" title="Buka Radar Kelemahan & Rekap Progres Belajar Heru">
+          <span class="text-sm">📊</span>
+          <span>Radar Kelemahan</span>
+        </button>
+
+        <!-- 1. Pilihan Level Kesulitan -->
+        <div class="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+          <button id="lvlEasy" onclick="selectLevel('easy')" class="px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white">🟢 Easy</button>
+          <button id="lvlStandard" onclick="selectLevel('standard')" class="px-2 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-slate-950 shadow-md">🟡 Std</button>
+          <button id="lvlHard" onclick="selectLevel('hard')" class="px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white">🔴 Hard</button>
+        </div>
+
+        <!-- 2. Pilihan Format Ujian: JFT A2, SSW Peternakan, 80 Soal Resmi, 30 Drill, Khusus Kanji, Khusus Kotoba, Khusus Choukai -->
+        <div class="flex flex-wrap items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700 shadow-inner">
+          <button id="modeJftA2" onclick="switchExamMode('jft_a2')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-emerald-600 text-white shadow-md ring-1 ring-emerald-400 hover:bg-emerald-500" title="Tryout Khusus Resmi JFT-Basic A2 (60 Menit, 4 Bagian CBT, Standar SSW)">🇯🇵 JFT-Basic A2</button>
+          <button id="modeSswPeternakan" onclick="switchExamMode('ssw_peternakan')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-amber-300 hover:text-white hover:bg-slate-700/50" title="Ujian Keahlian Pertanian/Peternakan Tingkat 1 (Bahasa Indonesia, 60 Menit, Standar NCA)">🐮 SSW Peternakan</button>
+          <button id="modeMarathon" onclick="switchExamMode('marathon')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700/50" title="Simulasi Penuh 80 Soal Resmi NAT-TEST 5Q">🏆 80 Soal</button>
+          <button id="modeDrill" onclick="switchExamMode('drill')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700/50" title="Latihan Cepat Campuran 30 Soal">⚡ 30 Soal</button>
+          <button id="modeKanji" onclick="switchExamMode('kanji')" class="px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-amber-300 hover:text-white hover:bg-slate-700/50" title="Latihan 284 Kanji N5 & N4 (Flashcard, Kanvas & Kuis Auto-Koreksi)">🈴 Latihan Kanji (N5-N4)</button>
+          <button id="modeKanjiN5" onclick="switchExamMode('kanji_n5')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-emerald-300 hover:text-white hover:bg-slate-700/50" title="Ujian Pilihan Ganda A, B, C, D Khusus Kanji N5 (90 Soal)">📗 Ujian Kanji N5 (ABCD)</button>
+          <button id="modeKanjiN4" onclick="switchExamMode('kanji_n4')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-sky-300 hover:text-white hover:bg-slate-700/50" title="Ujian Pilihan Ganda A, B, C, D Khusus Kanji N4 (90 Soal)">📘 Ujian Kanji N4 (ABCD)</button>
+          <button id="modeKotoba" onclick="switchExamMode('kotoba')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-purple-300 hover:text-white hover:bg-slate-700/50" title="Kotoba Harian 20 Kata + Test Kosakata Minna Bab 1-50 dengan Kanji N5/N4">📅 Kotoba Harian (1-50)</button>
+          <button id="modeBunpouDaily" onclick="switchExamMode('bunpou_daily')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-teal-300 hover:text-white hover:bg-slate-700/50" title="Belajar Bunpou N5 & N4 Setiap Hari + Koreksi Pemahaman Otomatis">📖 Bunpou Harian</button>
+          <button id="modeShukudai" onclick="switchExamMode('shukudai')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-pink-300 hover:text-white hover:bg-slate-700/50" title="PR Terjemahan Harian JP⇄ID dengan Koreksi & Penjelasan Sensei">📝 Sakubun Harian</button>
+          <button id="modeDokkaiDaily" onclick="switchExamMode('dokkai_daily')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-cyan-300 hover:text-white hover:bg-slate-700/50" title="Latihan Pemahaman Bacaan Dokkai N5 & N4 Setiap Hari + Bukti Teks">📰 Dokkai Harian</button>
+          <button id="modePemahaman" onclick="switchExamMode('pemahaman')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-amber-300 hover:text-white hover:bg-slate-700/50" title="Test Pemahaman Tata Bahasa, Partikel & Pola Kalimat Dialog Bab 1-50">🎯 Test Pemahaman (Bab 1-50)</button>
+          <button id="modeChoukai" onclick="switchExamMode('choukai')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-sky-300 hover:text-white hover:bg-slate-700/50" title="Ujian Khusus Listening Audio + Gambar (15 Soal)">🎧 Khusus Choukai (15)</button>
+          <button id="modeAnki" onclick="switchExamMode('anki')" class="px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-indigo-300 hover:text-white hover:bg-slate-700/50 flex items-center gap-1" title="Metode Anki SM-2 Spaced Repetition untuk Hafalan Kotoba & Kanji Jangka Panjang"><span>🧠 Anki SRS</span><span id="ankiDueBadge" class="hidden"></span></button>
+        </div>
+
+        <!-- 3. Tombol Acak Soal Baru (Fresh Set) -->
+        
+        <!-- Furigana Interactive Toggle -->
+        <button id="furiToggleBtn" onclick="toggleFurigana()" title="Nyalakan/Matikan Furigana di atas Kanji" class="px-2.5 py-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+          <span class="text-sky-400">🈹 Furigana:</span>
+          <span id="furiStatusBadge" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON</span>
+        </button>
+
+        <button onclick="randomizeFreshExam()" class="px-3 py-1.5 rounded-xl border border-blue-500/50 bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1 shadow-sm">
+          <span>🔄 Acak Baru</span>
+        </button>
+
+        <!-- 4. Timer Countdown -->
+        <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-inner">
+          <span class="text-xs text-slate-400">⏱️</span>
+          <span id="timerDisplay" class="font-mono text-sm md:text-base font-bold text-amber-400 tabular-nums">100:00</span>
+        </div>
+
+        <!-- 5. Tombol Kumpul & Nilai -->
+        <button onclick="submitExamPrompt()" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs md:text-sm font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-1.5 active:scale-95">
+          <span>✓ Kumpulkan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Daily Status & Live Ticker Bar -->
+    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 px-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="flex items-center gap-1.5 text-amber-300 font-bold">
+          <span>🔥</span>
+          <span id="streakTicker">Streak: 1 Hari</span>
+        </span>
+        <span class="flex items-center gap-1.5 text-purple-300 font-bold">
+          <span>⚡</span>
+          <span id="xpTicker">Poin: 0 XP</span>
+        </span>
+        <span class="flex items-center gap-1.5 text-sky-300 font-bold">
+          <span>📚</span>
+          <span id="bankCountTicker">Bank Soal: 1,012 Soal Otentik</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400">Countdown 13 Des 2026:</span>
+        <span id="daysLeftTicker" class="font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">-- Hari</span>
+      </div>
+    </div>
+
+    <!-- Sub-Header: Info Peserta & Section Jump Tabs -->
+    <div id="cbtHeaderBar" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center font-bold text-sky-400 border border-slate-700">
+            H
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Peserta Ujian</div>
+            <div class="font-bold text-sm text-white" id="participantName">Heru</div>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          <span id="examLevelBadge" class="px-2 py-0.5 text-[11px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            STANDARD MODE
+          </span>
+          <button onclick="window.SenseiTracker && window.SenseiTracker.openProgressModal()" class="px-2.5 py-1 text-[11px] font-black rounded-lg bg-gradient-to-r from-rose-500/20 via-purple-500/20 to-amber-500/20 text-rose-300 hover:text-white border border-rose-500/30 hover:border-rose-400 flex items-center gap-1.5 transition-all shadow-sm active:scale-95" title="Buka Dashboard Analisis & Radar Kelemahan Heru">
+            <span>📊 Radar Kelemahan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-2 flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5">
+          <button id="tabSec1" onclick="jumpToSection('moji')" class="px-3.5 py-2 text-xs md:text-sm font-bold rounded-xl bg-slate-800 text-white border border-slate-700 flex items-center gap-1.5 shrink-0">
+            <span>文字・語彙</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-700" id="badgeMojiCount">15</span>
+          </button>
+          <button id="tabSec2" onclick="jumpToSection('bunpou')" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+            <span id="tabSec2Text">文法・読解</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800" id="badgeBunpouCount">15</span>
+          </button>
+          <button id="tabSec3" onclick="jumpToSection('choukai')" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+            <span>聴解 (Audio)</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800" id="badgeChoukaiCount">10</span>
+          </button>
+          <button id="tabSec4" onclick="jumpToSection('dokkai')" style="display:none;" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+            <span>読解 (Teks)</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800" id="badgeDokkaiCount">10</span>
+          </button>
+        </div>
+        <div class="text-xs text-slate-400 pr-2 shrink-0 hidden sm:block">
+          Terjawab: <b id="progressAnswered" class="text-emerald-400 font-bold">0</b> / <span id="progressTotal">80</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Exam Workspace -->
+    <!-- Google Form Kotoba Container (Minna no Nihongo Bab 1-25) -->
+    <div id="googleFormKotobaContainer" class="max-w-3xl mx-auto space-y-4 pb-12 hidden"></div>
+    <!-- Google Form Pemahaman Container (Bunpou Bab 1-50) -->
+    <div id="googleFormPemahamanContainer" class="max-w-3xl mx-auto space-y-4 pb-12 hidden"></div>
+    <!-- Kanji Flashcard & Writing Canvas Container (103 Kanji N5) -->
+    <div id="kanjiFlashcardContainer" class="max-w-5xl mx-auto space-y-4 pb-12 hidden"></div>
+    <!-- Google Form Kanji Container (Pilihan Ganda ABCD) -->
+    <div id="googleFormKanjiContainer" class="max-w-3xl mx-auto space-y-4 pb-12 hidden"></div>
+    <!-- Anki SM-2 Spaced Repetition Container -->
+    <div id="ankiSrsContainer" class="max-w-4xl mx-auto space-y-4 pb-12 hidden"></div>
+    <div id="dailyBunpouContainer" class="max-w-5xl mx-auto space-y-6 pb-12 hidden"></div>
+    <div id="shukudaiHarianContainer" class="max-w-5xl mx-auto space-y-6 pb-12 hidden"></div>
+    <div id="dokkaiHarianContainer" class="max-w-5xl mx-auto space-y-6 pb-12 hidden"></div>
+
+    <!-- Main CBT Exam Workspace -->
+    <div id="cbtWorkspace" class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
+      
+      <!-- Left/Main: Question Card & Options -->
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 md:p-7 shadow-xl space-y-6 min-h-[460px] flex flex-col justify-between" id="questionCard">
+          
+          <div id="questionContainer" class="space-y-5">
+            <!-- Question prompt will be rendered here dynamically -->
+          </div>
+
+          <!-- Bottom Navigation Bar inside Question Card -->
+          <div class="pt-6 border-t border-slate-800/80 flex items-center justify-between gap-3">
+            <button onclick="prevQuestion()" id="btnPrev" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-bold transition-all flex items-center gap-1.5">
+              <span>⬅ Sebelumnya</span>
+            </button>
+
+            <button onclick="toggleFlagCurrentQuestion()" id="btnFlag" class="px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <span id="flagIcon">🏳️</span>
+              <span id="flagText">Tandai Ragu-Ragu</span>
+            </button>
+
+            <button onclick="nextQuestion()" id="btnNext" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs md:text-sm font-bold transition-all flex items-center gap-1.5 shadow-lg shadow-blue-600/25">
+              <span>Berikutnya ➡</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Column: Number Palette Navigator -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 md:p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="font-bold text-sm text-white" id="paletteHeader">Daftar Soal (80 Soal)</h2>
+          <span class="text-xs text-slate-400">Navigasi</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-3 gap-1.5 text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+          <div class="flex items-center gap-1 justify-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Dijawab</div>
+          <div class="flex items-center gap-1 justify-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Ragu</div>
+          <div class="flex items-center gap-1 justify-center"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span> Belum</div>
+        </div>
+
+        <!-- Numbers Grid -->
+        <div id="paletteGrid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DASHBOARD PROGRES & OTAK AI MODAL -->
+  <div id="dashboardModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-3 md:p-6 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full p-6 md:p-8 shadow-2xl space-y-6 my-8">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-2xl">
+            🧠
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Dashboard Progres &amp; Otak AI Sensei</h2>
+            <p class="text-xs text-slate-400">Diagnosis Akurasi Kelemahan &amp; Resep Kelulusan Resmi Menuju 13 Desember 2026</p>
+          </div>
+        </div>
+        <button onclick="closeDashboardModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
+          <div class="text-xs text-slate-400">Target Ujian</div>
+          <div class="text-lg font-black text-rose-400" id="dashCountdown">-- Hari</div>
+          <div class="text-[10px] text-slate-500">13 Des 2026</div>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
+          <div class="text-xs text-slate-400">Daily Streak</div>
+          <div class="text-lg font-black text-amber-400" id="dashStreak">🔥 1 Hari</div>
+          <div class="text-[10px] text-slate-500">Konsistensi Harian</div>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
+          <div class="text-xs text-slate-400">Total Akumulasi Poin</div>
+          <div class="text-lg font-black text-purple-400" id="dashXp">0 XP</div>
+          <div class="text-[10px] text-slate-500" id="dashTodayXp">+0 XP Hari Ini</div>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
+          <div class="text-xs text-slate-400">Estimasi Peluang Lulus</div>
+          <div class="text-lg font-black text-emerald-400" id="dashPassRate">--%</div>
+          <div class="text-[10px] text-emerald-500/80" id="dashPassZone">Mulai Ujian Pertama</div>
+        </div>
+      </div>
+
+      <!-- AI Brain Diagnostic Sections -->
+      <div class="space-y-4">
+        
+        <!-- 1. Keunggulan Utama -->
+        <div class="bg-emerald-950/30 border border-emerald-500/30 p-4.5 rounded-2xl space-y-2">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <span>🟢</span>
+            <span>Keunggulan Utama (Domain Kuat &amp; Stabil)</span>
+          </div>
+          <div id="aiStrengthsContainer" class="text-xs text-slate-300 space-y-1 leading-relaxed">
+            <p class="text-slate-400 italic">Belum ada data evaluasi. Selesaikan minimal 1 ujian untuk memetakan kekuatanmu.</p>
+          </div>
+        </div>
+
+        <!-- 2. Titik Lemah / Kritis -->
+        <div class="bg-rose-950/30 border border-rose-500/30 p-4.5 rounded-2xl space-y-2">
+          <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+            <span>🔴</span>
+            <span>Titik Lemah Kritis (Wajib Diperbaiki Segera)</span>
+          </div>
+          <div id="aiWeaknessesContainer" class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <p class="text-slate-400 italic">Otak AI akan mendeteksi jebakan partikel, kanji khusus, atau dialog choukai yang paling sering kamu salahkan.</p>
+          </div>
+        </div>
+
+        <!-- 3. Resep Belajar Harian Khusus -->
+        <div class="bg-purple-950/30 border border-purple-500/30 p-4.5 rounded-2xl space-y-2">
+          <div class="flex items-center gap-2 text-purple-300 font-bold text-sm">
+            <span>🎯</span>
+            <span>Resep Belajar Harian Sensei Menuju 13 Des 2026</span>
+          </div>
+          <div id="aiPrescriptionContainer" class="text-xs text-slate-200 space-y-1.5 leading-relaxed">
+            <p class="text-slate-400 italic">Selesaikan ujian pertamamu untuk mendapatkan arahan drill spesifik.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Exam History Table -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-white uppercase tracking-wider">Log Riwayat Ujian Terakhir:</h3>
+          <button onclick="clearHistoryConfirm()" class="text-[11px] text-slate-500 hover:text-rose-400 transition-all">Reset Riwayat</button>
+        </div>
+        <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden text-xs">
+          <table class="w-full text-left">
+            <thead class="bg-slate-900/90 text-slate-400 text-[11px] border-b border-slate-800">
+              <tr>
+                <th class="p-3">Waktu</th>
+                <th class="p-3">Format</th>
+                <th class="p-3">Moji</th>
+                <th class="p-3">Bunpou</th>
+                <th class="p-3">Choukai</th>
+                <th class="p-3 font-bold text-white">Total</th>
+                <th class="p-3">Hasil</th>
+                <th class="p-3">XP</th>
+              </tr>
+            </thead>
+            <tbody id="examHistoryBody" class="divide-y divide-slate-800/60 text-slate-300">
+              <tr>
+                <td colspan="8" class="p-4 text-center text-slate-500 italic">Belum ada riwayat ujian yang tersimpan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex justify-end pt-2">
+        <button onclick="closeDashboardModal()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
+          Tutup Dashboard
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULT & OFFICIAL CERTIFICATE MODAL -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-3 md:p-6 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-6 md:p-8 shadow-2xl space-y-6 my-8">
+      
+      <!-- Top Action Bar -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Hasil &amp; Sertifikat Rapor Ujian Resmi</h2>
+          <p class="text-xs text-slate-400">Simulasi Berstandar Resmi Penilaian Komite Penyelenggara NAT-TEST</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 transition-all">
+            <span>🖨️ Cetak / PDF</span>
+          </button>
+          <button onclick="closeResultModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Certificate Paper Card -->
+      <div id="certCard" class="bg-[#fcfaf2] text-slate-900 p-6 md:p-8 rounded-2xl border-4 border-[#8c734b] relative overflow-hidden shadow-2xl">
+        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-amber-200/30 rounded-full blur-2xl pointer-events-none"></div>
+        
+        <!-- Header Certificate -->
+        <div class="text-center space-y-1 border-b-2 border-slate-300 pb-4">
+          <div class="text-xs tracking-widest uppercase font-extrabold text-amber-800">Official Simulation Examination Record</div>
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-wide" id="certHeaderTitle">日本語 NAT-TEST 5Q 模擬試験 成績証明書</h2>
+          <p class="text-xs text-slate-600 font-medium" id="certSubtitle">Level: 5Q Standard (Official Simulation)</p>
+        </div>
+
+        <!-- Participant & Date Details -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 py-4 text-xs border-b border-slate-200">
+          <div>
+            <span class="text-slate-500 block">Nama Peserta:</span>
+            <span class="font-extrabold text-slate-900 text-sm" id="certName">Heru</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Tanggal Simulasi:</span>
+            <span class="font-bold text-slate-800" id="certExamDate">15 November 2026</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Target / Status:</span>
+            <span class="font-extrabold text-rose-700" id="certTargetExam">Tokutei Ginou / SSW</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Hasil Kelulusan:</span>
+            <span id="certPassBadge" class="font-black text-sm ml-1 text-emerald-700">合格 (PASSED)</span>
+          </div>
+        </div>
+
+        <!-- Section Scores Breakdown Table -->
+        <div class="my-5">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-amber-100/70 text-slate-800 border-b border-amber-300">
+                <th class="p-2.5 font-bold">Bagian Ujian (セクション)</th>
+                <th class="p-2.5 font-bold text-center">Batas Minimal</th>
+                <th class="p-2.5 font-bold text-right">Skor Diperoleh</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-800" id="certRow1Label">1. 文字・語彙 (Moji &amp; Goi)</td>
+                <td class="p-2.5 text-center text-slate-500" id="certRow1Min">15 / 60 (25%)</td>
+                <td class="p-2.5 text-right font-bold text-slate-900" id="scoreMoji">0 / 60</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-800" id="certRow2Label">2. 文法・読解 (Bunpou &amp; Dokkai)</td>
+                <td class="p-2.5 text-center text-slate-500" id="certRow2Min">15 / 60 (25%)</td>
+                <td class="p-2.5 text-right font-bold text-slate-900" id="scoreBunpou">0 / 60</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-800" id="certRow3Label">3. 聴解 (Choukai Audio)</td>
+                <td class="p-2.5 text-center text-slate-500" id="certRow3Min">15 / 60 (25%)</td>
+                <td class="p-2.5 text-right font-bold text-slate-900" id="scoreChoukai">0 / 60</td>
+              </tr>
+              <tr id="certRowDokkai" style="display:none;">
+                <td class="p-2.5 font-semibold text-slate-800" id="certRow4Label">4. 読解 (Dokkai Teks Kehidupan &amp; Kerja)</td>
+                <td class="p-2.5 text-center text-slate-500" id="certRow4Min">-</td>
+                <td class="p-2.5 text-right font-bold text-slate-900" id="scoreDokkai">0 / 62.5</td>
+              </tr>
+              <tr class="bg-amber-50 font-black text-slate-900 border-t-2 border-slate-400">
+                <td class="p-3 text-sm">TOTAL SKOR AKHIR</td>
+                <td class="p-3 text-center text-xs text-slate-600" id="scoreTotalMinLabel">Min. 90 / 180 (50%)</td>
+                <td class="p-3 text-right text-base text-blue-900" id="scoreTotal">0 / 180</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Hanko Stamp & Signatures -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+          <div class="text-[11px] text-slate-500 leading-tight">
+            <div>Diterbitkan otomatis oleh: <b>Sensei 5Q CBT Engine</b></div>
+            <div>Standar Soal: NAT-TEST 5Q / JLPT N5 Official Format</div>
+            <div class="text-amber-800 font-semibold mt-1" id="certXpEarned">+0 XP Ditambahkan ke Akun</div>
+          </div>
+          <div class="hanko-stamp select-none" id="hankoStamp">
+            <span class="text-[10px] tracking-widest">検定印</span>
+            <span class="text-base" id="hankoText">合格</span>
+            <span class="text-[9px]">SENSEI</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <button onclick="toggleReviewExplanations()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+          <span>🔍 Buka / Tutup Pembahasan Detail Semua Soal</span>
+        </button>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="openDashboardModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/25">
+            <span>🧠 Lihat Diagnosis Otak AI</span>
+          </button>
+          <button onclick="restartExamWithNewQuestions()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/25">
+            <span>🔄 Ujian Baru (Soal Fresh)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanations Accordion Container -->
+      <div id="explanationContainer" class="hidden space-y-3 pt-4 border-t border-slate-800 max-h-[480px] overflow-y-auto pr-1">
+        <!-- Rendered by JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // State Aplikasi
+    let currentLevel = 'standard'; // 'easy', 'standard', 'hard'
+    let currentExamMode = 'marathon'; // 'marathon' (80 soal) atau 'drill' (30 soal)
+    let currentQuestions = [];
+    let currentSection = 'moji';
+    let currentQuestionIdx = 0;
+    let userAnswers = {};
+    let flaggedQuestions = new Set();
+    let timerSeconds = 100 * 60; // 100 menit untuk 80 soal
+    let timerInterval = null;
+
+    // Hosted permanently on GitHub Pages
+
+    // Target Exam Date: 13 Desember 2026
+    const targetDate = new Date('2026-12-13T08:00:00+07:00');
+    function getDaysUntilTarget() {
+      const now = new Date();
+      const diffTime = targetDate - now;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    // STORAGE ENGINE: User Profile, Streak, XP, and History
+    const STORAGE_KEY = 'sensei_exam_records_v3';
+
+    function getStorageData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error("Storage read error", e);
+      }
+      return {
+        streak: 1,
+        lastActiveDate: new Date().toISOString().slice(0, 10),
+        totalXp: 0,
+        todayXp: 0,
+        history: [],
+        tagStats: {} // tag -> { correct: 0, total: 0 }
+      };
+    }
+
+    function saveStorageData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.error("Storage write error", e);
+      }
+    }
+
+    function checkAndUpdateDailyStreak() {
+      const data = getStorageData();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      if (data.lastActiveDate !== todayStr) {
+        const lastDate = new Date(data.lastActiveDate);
+        const todayDate = new Date(todayStr);
+        const diffDays = Math.round((todayDate - lastDate) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          data.streak = (data.streak || 1) + 1;
+        } else if (diffDays > 1) {
+          data.streak = 1;
+        }
+        data.todayXp = 0;
+        data.lastActiveDate = todayStr;
+        saveStorageData(data);
+      }
+
+      const streakTicker = document.getElementById('streakTicker');
+      const xpTicker = document.getElementById('xpTicker');
+      const daysLeftTicker = document.getElementById('daysLeftTicker');
+
+      if (streakTicker) streakTicker.innerText = `Streak: ${data.streak} Hari`;
+      if (xpTicker) xpTicker.innerText = `Poin: ${data.totalXp.toLocaleString()} XP`;
+      if (daysLeftTicker) daysLeftTicker.innerText = `${getDaysUntilTarget()} Hari`;
+    }
+
+    function randomizeFreshExam() {
+      let modeKey = 'drill30';
+      if (currentExamMode === 'jft_a2') modeKey = 'jft_a2';
+      else if (currentExamMode === 'ssw_peternakan') modeKey = 'ssw_peternakan';
+      else if (currentExamMode === 'marathon') modeKey = 'official';
+      else if (currentExamMode === 'kanji' || currentExamMode === 'kanji_cbt') modeKey = 'kanji';
+      else if (currentExamMode === 'choukai') modeKey = 'choukai';
+      else if (currentExamMode === 'drill') modeKey = 'drill30';
+      
+      if (typeof window.generateExam === 'function') {
+        currentQuestions = window.generateExam(modeKey, currentLevel);
+      } else if (typeof window.generateExamSession === 'function') {
+        currentQuestions = window.generateExamSession(modeKey, currentLevel);
+      } else {
+        console.error("questions_bank.js not loaded!");
+        alert("Gagal memuat bank soal. Harap refresh halaman!");
+        return;
+      }
+
+      // Normalisasi q.sec jika hanya ada q.section
+      currentQuestions.forEach(q => {
+        if (!q.sec) {
+          if (q.section === 1) q.sec = 'moji';
+          else if (q.section === 2) q.sec = 'bunpou';
+          else if (q.section === 3) q.sec = 'choukai';
+        }
+        if (!q.audio_file && q.audio) q.audio_file = q.audio;
+      });
+
+      currentQuestionIdx = 0;
+      userAnswers = {};
+      flaggedQuestions.clear();
+      resetTimer();
+      renderCurrentQuestion();
+      renderPalette();
+      updateHeaderBadges();
+      updatePaletteCounts();
+    }
+
+    function selectLevel(lvl) {
+      currentLevel = lvl;
+      const btnEasy = document.getElementById('lvlEasy');
+      const btnStd = document.getElementById('lvlStandard');
+      const btnHard = document.getElementById('lvlHard');
+
+      btnEasy.className = lvl === 'easy' ? 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all bg-emerald-600 text-white shadow-md' : 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white';
+      btnStd.className = lvl === 'standard' ? 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-slate-950 shadow-md' : 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white';
+      btnHard.className = lvl === 'hard' ? 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all bg-red-600 text-white shadow-md' : 'px-2 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white';
+
+      updateHeaderBadges();
+      randomizeFreshExam();
+    }
+
+    window.syncKanjiNavbarHighlight = function(activeMode) {
+      const allModes = ['jft_a2', 'ssw_peternakan', 'marathon', 'drill', 'kanji', 'kanji_n5', 'kanji_n4', 'kotoba', 'bunpou_daily', 'pemahaman', 'choukai', 'anki'];
+      allModes.forEach(m => {
+        let btnId = 'mode' + m.charAt(0).toUpperCase() + m.slice(1);
+        if (m === 'jft_a2') btnId = 'modeJftA2';
+        else if (m === 'ssw_peternakan') btnId = 'modeSswPeternakan';
+        else if (m === 'kanji_n5') btnId = 'modeKanjiN5';
+        else if (m === 'kanji_n4') btnId = 'modeKanjiN4';
+        else if (m === 'bunpou_daily') btnId = 'modeBunpouDaily';
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (m === activeMode) {
+          if (m === 'jft_a2') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-emerald-600 text-white shadow-md ring-1 ring-emerald-400';
+          else if (m === 'ssw_peternakan') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-amber-600 text-white shadow-md ring-1 ring-amber-400';
+          else if (m === 'marathon') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-red-600 text-white shadow-md ring-1 ring-red-400';
+          else if (m === 'drill') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-blue-600 text-white shadow-md ring-1 ring-blue-400';
+          else if (m === 'kanji') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-600 text-white shadow-md ring-1 ring-amber-400';
+          else if (m === 'kanji_n5') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-emerald-600 text-white shadow-md ring-1 ring-emerald-400';
+          else if (m === 'kanji_n4') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-sky-600 text-white shadow-md ring-1 ring-sky-400';
+          else if (m === 'kotoba') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-purple-600 text-white shadow-md ring-1 ring-purple-400';
+          else if (m === 'bunpou_daily') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-teal-500 text-slate-950 shadow-md ring-1 ring-teal-300';
+          else if (m === 'pemahaman') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-amber-500 text-slate-950 font-black shadow-md ring-1 ring-amber-300';
+          else if (m === 'choukai') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-sky-600 text-white shadow-md ring-1 ring-sky-400';
+          else if (m === 'anki') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all bg-indigo-600 text-white shadow-md ring-1 ring-indigo-400 flex items-center gap-1';
+        } else {
+          if (m === 'ssw_peternakan') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-amber-300 hover:text-white hover:bg-slate-700/50';
+          else if (m === 'jft_a2') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-emerald-300 hover:text-white hover:bg-slate-700/50';
+          else if (m === 'kanji_n5') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-emerald-300 hover:text-white hover:bg-slate-700/50';
+          else if (m === 'kanji_n4') btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-sky-300 hover:text-white hover:bg-slate-700/50';
+          else if (m === 'bunpou_daily') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-teal-300 hover:text-white hover:bg-slate-700/50';
+          else if (m === 'anki') btn.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition-all text-indigo-300 hover:text-white hover:bg-slate-700/50 flex items-center gap-1';
+          else btn.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700/50';
+        }
+      });
+    };
+
+    function switchExamMode(mode) {
+      if (mode === 'kanji_quiz') {
+        mode = (window.kanjiFormConfig && window.kanjiFormConfig.level === 'N4') ? 'kanji_n4' : 'kanji_n5';
+      }
+      currentExamMode = mode;
+      updateHeaderBadges();
+      window.syncKanjiNavbarHighlight(mode);
+
+      const cbtHeader = document.getElementById('cbtHeaderBar');
+      const cbtWork = document.getElementById('cbtWorkspace');
+      const gFormCont = document.getElementById('googleFormKotobaContainer');
+      const gPemahamanCont = document.getElementById('googleFormPemahamanContainer');
+      const ankiCont = document.getElementById('ankiSrsContainer');
+      if (ankiCont && mode !== 'anki') { ankiCont.classList.add('hidden'); ankiCont.style.display = 'none'; }
+      const bunpouDailyCont = document.getElementById('dailyBunpouContainer');
+      if (bunpouDailyCont && mode !== 'bunpou_daily') { bunpouDailyCont.classList.add('hidden'); bunpouDailyCont.style.display = 'none'; }
+      const shukudaiCont = document.getElementById('shukudaiHarianContainer');
+      if (shukudaiCont && mode !== 'shukudai') { shukudaiCont.classList.add('hidden'); shukudaiCont.style.display = 'none'; }
+      const dokkaiCont = document.getElementById('dokkaiHarianContainer');
+      if (dokkaiCont && mode !== 'dokkai_daily') { dokkaiCont.classList.add('hidden'); dokkaiCont.style.display = 'none'; }
+
+      if (mode === 'dokkai_daily') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kc = document.getElementById('kanjiFlashcardContainer'); if (kc) { kc.classList.add('hidden'); kc.style.display = 'none'; }
+        const kfc = document.getElementById('googleFormKanjiContainer'); if (kfc) { kfc.classList.add('hidden'); kfc.style.display = 'none'; }
+        if (dokkaiCont) {
+          dokkaiCont.classList.remove('hidden');
+          dokkaiCont.style.display = 'block';
+          if (typeof window.initDokkaiHarian === 'function') window.initDokkaiHarian();
+        }
+        return;
+      }
+
+      if (mode === 'shukudai') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kc = document.getElementById('kanjiFlashcardContainer'); if (kc) { kc.classList.add('hidden'); kc.style.display = 'none'; }
+        const kfc = document.getElementById('googleFormKanjiContainer'); if (kfc) { kfc.classList.add('hidden'); kfc.style.display = 'none'; }
+        if (shukudaiCont) {
+          shukudaiCont.classList.remove('hidden');
+          shukudaiCont.style.display = 'block';
+          if (typeof window.initShukudaiHarian === 'function') window.initShukudaiHarian();
+        }
+        return;
+      }
+
+      if (mode === 'bunpou_daily') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kc = document.getElementById('kanjiFlashcardContainer'); if (kc) { kc.classList.add('hidden'); kc.style.display = 'none'; }
+        const kfc = document.getElementById('googleFormKanjiContainer'); if (kfc) { kfc.classList.add('hidden'); kfc.style.display = 'none'; }
+        if (bunpouDailyCont) {
+          bunpouDailyCont.classList.remove('hidden');
+          bunpouDailyCont.style.display = 'block';
+          if (typeof window.initDailyBunpou === 'function') window.initDailyBunpou();
+        }
+        return;
+      }
+
+      if (mode === 'anki') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kc = document.getElementById('kanjiFlashcardContainer'); if (kc) { kc.classList.add('hidden'); kc.style.display = 'none'; }
+        const kfc = document.getElementById('googleFormKanjiContainer'); if (kfc) { kfc.classList.add('hidden'); kfc.style.display = 'none'; }
+        if (ankiCont) {
+          ankiCont.classList.remove('hidden');
+          ankiCont.style.display = 'block';
+          if (typeof window.initAnkiSrsMode === 'function') window.initAnkiSrsMode();
+        }
+        return;
+      }
+
+      if (mode === 'kotoba') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kanjiContK = document.getElementById('kanjiFlashcardContainer'); if (kanjiContK) { kanjiContK.classList.add('hidden'); kanjiContK.style.display = 'none'; }
+        if (gFormCont) {
+          gFormCont.classList.remove('hidden');
+          gFormCont.style.display = 'block';
+          if (typeof window.initGoogleFormKotoba === 'function') window.initGoogleFormKotoba();
+          else if (typeof window.renderGoogleFormKotoba === 'function') window.renderGoogleFormKotoba();
+        }
+        return;
+      }
+
+      if (mode === 'pemahaman') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        const kanjiCont = document.getElementById('kanjiFlashcardContainer');
+        const kFormC = document.getElementById('googleFormKanjiContainer');
+        if (kFormC) { kFormC.classList.add('hidden'); kFormC.style.display = 'none'; }
+        if (kanjiCont) { kanjiCont.classList.add('hidden'); kanjiCont.style.display = 'none'; }
+        if (gPemahamanCont) {
+          gPemahamanCont.classList.remove('hidden');
+          gPemahamanCont.style.display = 'block';
+          if (typeof window.initGoogleFormPemahaman === 'function') window.initGoogleFormPemahaman();
+          else if (typeof window.renderGoogleFormPemahaman === 'function') window.renderGoogleFormPemahaman();
+        }
+        return;
+      }
+
+      if (mode === 'kanji') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kanjiCont = document.getElementById('kanjiFlashcardContainer');
+        if (kanjiCont) {
+          kanjiCont.classList.remove('hidden');
+          kanjiCont.style.display = 'block';
+          const kFormCKanji = document.getElementById('googleFormKanjiContainer');
+        if (kFormCKanji) { kFormCKanji.classList.add('hidden'); kFormCKanji.style.display = 'none'; }
+        if (typeof window.initKanjiFlashcardMode === 'function') window.initKanjiFlashcardMode('flashcard');
+          else if (typeof window.renderKanjiFlashcardUI === 'function') window.renderKanjiFlashcardUI();
+        }
+        return;
+      }
+
+      if (mode === 'kanji_n5' || mode === 'kanji_n4') {
+        if (cbtHeader) cbtHeader.style.display = 'none';
+        if (cbtWork) cbtWork.style.display = 'none';
+        if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+        if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+        const kanjiCont = document.getElementById('kanjiFlashcardContainer');
+        if (kanjiCont) { kanjiCont.classList.add('hidden'); kanjiCont.style.display = 'none'; }
+        const kanjiFormCont = document.getElementById('googleFormKanjiContainer');
+        if (kanjiFormCont) {
+          kanjiFormCont.classList.remove('hidden');
+          kanjiFormCont.style.display = 'block';
+          const targetLvl = (mode === 'kanji_n4') ? 'N4' : 'N5';
+          if (typeof window.initGoogleFormKanji === 'function') window.initGoogleFormKanji({ level: targetLvl, onlyWrongMode: false });
+          else if (typeof window.renderKanjiFormCards === 'function') window.renderKanjiFormCards();
+        }
+        return;
+      }
+
+      // Mode CBT Reguler (JFT-Basic A2, Marathon, Drill, Kanji CBT, Choukai)
+      if (cbtHeader) cbtHeader.style.display = 'grid';
+      if (cbtWork) cbtWork.style.display = 'grid';
+      if (gFormCont) { gFormCont.classList.add('hidden'); gFormCont.style.display = 'none'; }
+      if (gPemahamanCont) { gPemahamanCont.classList.add('hidden'); gPemahamanCont.style.display = 'none'; }
+      const kanjiContElem = document.getElementById('kanjiFlashcardContainer');
+      if (kanjiContElem) { kanjiContElem.classList.add('hidden'); kanjiContElem.style.display = 'none'; }
+      const kFormCElem = document.getElementById('googleFormKanjiContainer');
+      if (kFormCElem) { kFormCElem.classList.add('hidden'); kFormCElem.style.display = 'none'; }
+
+      if (mode === 'jft_a2') {
+        timerSeconds = 60 * 60; // 60 Menit Resmi JFT
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (JFT-Basic A2 - 50 Soal)';
+      } else if (mode === 'ssw_peternakan') {
+        timerSeconds = 60 * 60; // 60 Menit Resmi SSW Peternakan
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (SSW Peternakan - 50 Soal)';
+      } else if (mode === 'marathon') {
+        timerSeconds = 100 * 60;
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (80 Soal)';
+      } else if (mode === 'drill') {
+        timerSeconds = 50 * 60;
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (30 Soal)';
+      } else if (mode === 'kanji') {
+        timerSeconds = 30 * 60;
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (35 Soal Kanji)';
+      } else if (mode === 'choukai') {
+        timerSeconds = 25 * 60;
+        document.getElementById('paletteHeader').innerText = 'Daftar Soal (15 Soal Choukai)';
+      }
+
+      updateHeaderBadges();
+      randomizeFreshExam();
+    }
+
+    function updatePaletteCounts() {
+      let mojiCount = 0, bunpouCount = 0, choukaiCount = 0, dokkaiCount = 0, kaiwaCount = 0;
+      let sswK3Count = 0, sswSapiCount = 0, sswLainCount = 0, sswIstilahCount = 0;
+      currentQuestions.forEach(q => {
+        if (currentExamMode === 'ssw_peternakan') {
+          if (q.sec === 'k3_bio') sswK3Count++;
+          else if (q.sec === 'sapi_perah' || q.sec === 'sapi_potong') sswSapiCount++;
+          else if (q.sec === 'babi' || q.sec === 'unggas') sswLainCount++;
+          else if (q.sec === 'istilah_kerja') sswIstilahCount++;
+        } else {
+          if (q.sec === 'moji') mojiCount++;
+          else if (q.sec === 'kaiwa') kaiwaCount++;
+          else if (q.sec === 'bunpou') bunpouCount++;
+          else if (q.sec === 'dokkai') dokkaiCount++;
+          else if (q.sec === 'choukai') choukaiCount++;
+        }
+      });
+
+      if (currentExamMode === 'ssw_peternakan') {
+        const s1 = document.getElementById('tabSec1');
+        if (s1) s1.querySelector('span:first-child').innerText = 'K3 & Biosekuriti';
+        document.getElementById('badgeMojiCount').innerText = sswK3Count;
+
+        const s2Text = document.getElementById('tabSec2Text');
+        if (s2Text) s2Text.innerText = 'Sapi (Perah & Daging)';
+        document.getElementById('badgeBunpouCount').innerText = sswSapiCount;
+
+        const s3 = document.getElementById('tabSec3');
+        if (s3) s3.querySelector('span:first-child').innerText = 'Babi & Unggas';
+        document.getElementById('badgeChoukaiCount').innerText = sswLainCount;
+
+        const t4 = document.getElementById('tabSec4');
+        if (t4) {
+          t4.style.display = 'flex';
+          t4.querySelector('span:first-child').innerText = 'Istilah Kerja';
+          document.getElementById('badgeDokkaiCount').innerText = sswIstilahCount;
+        }
+      } else if (currentExamMode === 'jft_a2') {
+        const s1 = document.getElementById('tabSec1');
+        if (s1) s1.querySelector('span:first-child').innerText = '文字・語彙';
+        document.getElementById('badgeMojiCount').innerText = mojiCount;
+
+        document.getElementById('badgeBunpouCount').innerText = kaiwaCount;
+        const s2Text = document.getElementById('tabSec2Text');
+        if (s2Text) s2Text.innerText = '会話・表現';
+
+        const s3 = document.getElementById('tabSec3');
+        if (s3) s3.querySelector('span:first-child').innerText = '聴解 (Audio)';
+        document.getElementById('badgeChoukaiCount').innerText = choukaiCount;
+
+        const t4 = document.getElementById('tabSec4');
+        if (t4) {
+          t4.style.display = 'flex';
+          t4.querySelector('span:first-child').innerText = '読解 (Teks)';
+          document.getElementById('badgeDokkaiCount').innerText = dokkaiCount;
+        }
+      } else {
+        const s1 = document.getElementById('tabSec1');
+        if (s1) s1.querySelector('span:first-child').innerText = '文字・語彙';
+        document.getElementById('badgeMojiCount').innerText = mojiCount;
+
+        document.getElementById('badgeBunpouCount').innerText = bunpouCount + dokkaiCount;
+        const s2Text = document.getElementById('tabSec2Text');
+        if (s2Text) s2Text.innerText = '文法・読解';
+
+        const s3 = document.getElementById('tabSec3');
+        if (s3) s3.querySelector('span:first-child').innerText = '聴解 (Audio)';
+        document.getElementById('badgeChoukaiCount').innerText = choukaiCount;
+
+        const t4 = document.getElementById('tabSec4');
+        if (t4) t4.style.display = 'none';
+      }
+      document.getElementById('progressTotal').innerText = currentQuestions.length;
+    }
+
+    function updateHeaderBadges() {
+      const badge = document.getElementById('badgeExamType');
+      const lvlLabels = { easy: 'EASY', standard: 'STANDARD', hard: 'HARD' };
+      const modeLabels = {
+        ssw_peternakan: 'TRYOUT RESMI SSW PETERNAKAN (60 MENIT)',
+        jft_a2: 'TRYOUT RESMI JFT-BASIC A2 (60 MENIT)',
+        marathon: 'MARATON 80 SOAL',
+        drill: 'DRILL 30 SOAL',
+        kanji: 'LATIHAN KANJI N5-N4 (284)',
+        kanji_n5: 'UJIAN KANJI N5 (ABCD)',
+        kanji_n4: 'UJIAN KANJI N4 (ABCD)',
+        kanji_quiz: 'UJIAN KANJI (ABCD)',
+        kanji_cbt: 'UJIAN KANJI CBT (35 SOAL)',
+        kotoba: 'KOTOBA HARIAN (BAB 1-50)',
+        bunpou_daily: 'BUNPOU HARIAN (N5 & N4)',
+        shukudai: 'SAKUBUN CERITA HARIAN (N5-N4)',
+        dokkai_daily: 'DOKKAI HARIAN (N5 & N4)',
+        pemahaman: 'TEST PEMAHAMAN (BUNPOU)',
+        choukai: 'KHUSUS CHOUKAI (15)',
+        anki: 'ANKI SRS (HAFALAN JANGKA PANJANG)'
+      };
+      const modeStr = modeLabels[currentExamMode] || 'SIMULASI CBT';
+      if (badge) badge.innerText = `${modeStr} • ${lvlLabels[currentLevel] || 'STANDARD'}`;
+
+      if (currentExamMode === 'ssw_peternakan') {
+        document.getElementById('certSubtitle').innerText = 'Bidang: 農業技能測定試験 畜産農業 (General Livestock Farming - Tokutei Ginou 1)';
+        document.getElementById('certHeaderTitle').innerText = 'SSW 畜産農業技能測定試験 模擬試験 成績証明書';
+        document.getElementById('examLevelBadge').innerText = 'SSW PETERNAKAN';
+      } else if (currentExamMode === 'jft_a2') {
+        document.getElementById('certSubtitle').innerText = 'Level: JFT-Basic A2 (Japan Foundation Test - Tokutei Ginou SSW)';
+        document.getElementById('certHeaderTitle').innerText = 'JFT-Basic A2 日本語基礎テスト 模擬試験 成績証明書';
+        document.getElementById('examLevelBadge').innerText = 'JFT A2 (SSW)';
+      } else {
+        const certLvl = {
+          easy: 'Level: 5Q Easy Mode (Foundations N5)',
+          standard: 'Level: 5Q Standard (Official Simulation)',
+          hard: 'Level: 5Q Hard Mode (Advanced Traps & Mastery)'
+        };
+        document.getElementById('certSubtitle').innerText = certLvl[currentLevel];
+        document.getElementById('certHeaderTitle').innerText = '日本語 NAT-TEST 5Q 模擬試験 成績証明書';
+        document.getElementById('examLevelBadge').innerText = `${currentLevel.toUpperCase()} MODE`;
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (currentExamMode === 'jft_a2' || currentExamMode === 'ssw_peternakan') {
+        timerSeconds = 60 * 60; // 60 Menit Resmi
+      } else if (currentExamMode === 'marathon') {
+        timerSeconds = 100 * 60;
+      } else if (currentExamMode === 'drill') {
+        timerSeconds = 50 * 60;
+      } else if (currentExamMode === 'kanji') {
+        timerSeconds = 30 * 60;
+      } else if (currentExamMode === 'choukai') {
+        timerSeconds = 25 * 60;
+      } else {
+        timerSeconds = 60 * 60;
+      }
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          alert("Waktu ujian telah habis! Jawaban kamu akan otomatis dikumpulkan dan dinilai.");
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      const display = document.getElementById('timerDisplay');
+      display.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      
+      if (timerSeconds <= 300) {
+        display.className = 'font-mono text-base font-bold text-red-500 animate-pulse tabular-nums';
+      } else {
+        display.className = 'font-mono text-base font-bold text-amber-400 tabular-nums';
+      }
+    }
+
+    function updateSectionTabs() {
+      const t1 = document.getElementById('tabSec1');
+      const t2 = document.getElementById('tabSec2');
+      const t3 = document.getElementById('tabSec3');
+      const t4 = document.getElementById('tabSec4');
+
+      let isSec1 = currentSection === 'moji';
+      let isSec2 = (currentSection === 'bunpou' || currentSection === 'kaiwa' || (currentExamMode !== 'jft_a2' && currentExamMode !== 'ssw_peternakan' && currentSection === 'dokkai'));
+      let isSec3 = currentSection === 'choukai';
+      let isSec4 = currentSection === 'dokkai';
+
+      if (currentExamMode === 'ssw_peternakan') {
+        isSec1 = currentSection === 'k3_bio';
+        isSec2 = (currentSection === 'sapi_perah' || currentSection === 'sapi_potong');
+        isSec3 = (currentSection === 'babi' || currentSection === 'unggas');
+        isSec4 = currentSection === 'istilah_kerja';
+      }
+
+      const activeCls = 'px-3.5 py-2 text-xs md:text-sm font-bold rounded-xl bg-slate-800 text-white border border-slate-700 flex items-center gap-1.5 shrink-0';
+      const inactiveCls = 'px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0';
+
+      if (t1) t1.className = isSec1 ? activeCls : inactiveCls;
+      if (t2) t2.className = isSec2 ? activeCls : inactiveCls;
+      if (t3) t3.className = isSec3 ? activeCls : inactiveCls;
+      if (t4) t4.className = isSec4 ? activeCls : inactiveCls;
+    }
+
+    
+    // ==========================================
+    // SENSEI FURIGANA ENGINE (N5/N4 MASTERY)
+    // ==========================================
+    const FURIGANA_RULES = [
+      // Numbers & Date
+      ["日曜日", "にちようび"], ["月曜日", "げつようび"], ["火曜日", "かようび"], ["水曜日", "すいようび"],
+      ["木曜日", "もくようび"], ["金曜日", "きんようび"], ["土曜日", "どようび"],
+      ["十四日", "じゅうよっか"], ["二十四日", "にじゅうよっか"], ["二十日", "はつか"],
+      ["一日", "ついたち"], ["二日", "ふつか"], ["三日", "みっか"], ["四日", "よっか"], ["五日", "いつか"],
+      ["六日", "むいか"], ["七日", "なのか"], ["八日", "ようか"], ["九日", "ここのか"], ["十日", "とおか"],
+      ["一月", "いちがつ"], ["二月", "にがつ"], ["三月", "さんがつ"], ["四月", "しがつ"], ["五月", "ごがつ"],
+      ["六月", "ろくがつ"], ["七月", "しちがつ"], ["八月", "はちがつ"], ["九月", "くがつ"], ["十月", "じゅうがつ"],
+      ["十一月", "じゅういちがつ"], ["十二月", "じゅうにがつ"],
+      ["何月", "なんがつ"], ["何日", "なんにち"], ["何時", "なんじ"], ["何分", "なんぷん"], ["何年", "なんねん"],
+      ["今日", "きょう"], ["昨日", "きのう"], ["明日", "あした"], ["今朝", "けさ"], ["今晩", "こんばん"],
+      ["今年", "ことし"], ["去年", "きょねん"], ["来年", "らいねん"],
+      ["今週", "こんしゅう"], ["先週", "せんしゅう"], ["来週", "らいしゅう"],
+      ["今月", "こんげつ"], ["先月", "せんげつ"], ["来月", "らいげつ"],
+      ["午前", "ごぜん"], ["午後", "ごご"], ["毎日", "まいにち"], ["毎朝", "まいあさ"], ["毎晩", "まいばん"],
+      ["毎週", "まいしゅう"], ["毎年", "まいとし"], ["時間", "じかん"],
+      // Hitungan
+      ["一つ", "ひとつ"], ["二つ", "ふたつ"], ["三つ", "みっつ"], ["四つ", "よっつ"], ["五つ", "いつつ"],
+      ["六つ", "むっつ"], ["七つ", "ななつ"], ["八つ", "やっつ"], ["九つ", "ここのつ"], ["十", "とお"],
+      ["一人", "ひとり"], ["二人", "ふたり"], ["三人", "さんにん"], ["四人", "よにん"], ["五人", "ごにん"],
+      ["１個", "いっこ"], ["２個", "にこ"], ["３個", "さんこ"], ["４個", "よんこ"], ["５個", "ごこ"],
+      ["６個", "ろっこ"], ["７個", "ななこ"], ["８個", "はっこ"], ["９個", "きゅうこ"], ["１０個", "じゅっこ"],
+      ["１本", "いっぽん"], ["２本", "にほん"], ["３本", "さんぼん"], ["４本", "よんほん"], ["５本", "ごほん"],
+      ["１枚", "いちまい"], ["２枚", "にまい"], ["３枚", "さんまい"], ["４枚", "よんまい"], ["５枚", "ごまい"],
+      ["１匹", "いっぴき"], ["２匹", "にひき"], ["３匹", "さんびき"], ["４匹", "よんひき"], ["５匹", "ごひき"],
+      ["１冊", "いっさつ"], ["２冊", "にさつ"], ["３冊", "さんさつ"],
+      ["１杯", "いっぱい"], ["２杯", "にはい"], ["３杯", "さんばい"],
+      ["１台", "いちだい"], ["２台", "にだい"], ["３台", "さんだい"],
+      // Nouns
+      ["先生", "せんせい"], ["学生", "がくせい"], ["学校", "がっこう"], ["大学", "だいがく"], ["高校", "こうこう"],
+      ["友達", "ともだち"], ["子供", "こども"], ["大人", "おとな"],
+      ["男の人", "おとこのひと"], ["女の人", "おんなのひと"], ["男の子", "おとこのこ"], ["女の子", "おんなのこ"],
+      ["男", "おとこ"], ["女", "おんな"],
+      ["父", "ちち"], ["母", "はは"], ["お父さん", "おとうさん"], ["お母さん", "おかあさん"],
+      ["兄", "あに"], ["姉", "あね"], ["弟", "おとうと"], ["妹", "いもうと"],
+      ["家族", "かぞく"], ["両親", "りょうしん"], ["私", "わたし"],
+      ["日本", "にほん"], ["外国", "がいこく"], ["日本語", "にほんご"], ["英語", "えいご"],
+      ["電車", "でんしゃ"], ["自転車", "じてんしゃ"], ["車", "くるま"], ["駅", "えき"],
+      ["会社", "かいしゃ"], ["銀行", "ぎんこう"], ["病院", "びょういん"], ["本屋", "ほんや"], ["店", "みせ"],
+      ["本", "ほん"], ["道", "みち"], ["町", "まち"], ["国", "くに"], ["門", "もん"],
+      ["山", "やま"], ["川", "かわ"], ["雨", "あめ"], ["雪", "ゆき"], ["空", "そら"], ["海", "うみ"],
+      ["天気", "てんき"], ["電気", "でんき"], ["元気", "げんき"], ["花", "はな"], ["木", "き"],
+      ["魚", "さかな"], ["肉", "にく"], ["鳥", "とり"], ["犬", "いぬ"], ["猫", "ねこ"],
+      // Directions
+      ["上", "うえ"], ["下", "した"], ["前", "まえ"], ["後ろ", "うしろ"], ["中", "なか"], ["外", "そと"],
+      ["左", "ひだり"], ["右", "みぎ"], ["北", "きた"], ["南", "みなみ"], ["東", "ひがし"], ["西", "にし"],
+      ["間", "あいだ"], ["近く", "ちかく"], ["遠く", "とおく"],
+      // Verbs
+      ["行きます", "いきます"], ["行かない", "いかない"], ["行って", "いって"], ["行った", "いった"], ["行き", "いき"],
+      ["来ます", "きます"], ["来ない", "こない"], ["来て", "きて"], ["来た", "きた"],
+      ["帰ります", "かえります"], ["帰らない", "かえらない"], ["帰って", "かえって"], ["帰り", "かえり"],
+      ["食べます", "たべます"], ["食べない", "たべない"], ["食べて", "たべて"], ["食べた", "たべた"], ["食べ", "たべ"],
+      ["飲みます", "のみます"], ["飲まない", "のまない"], ["飲んで", "のんで"], ["飲んだ", "のんだ"], ["飲み", "のみ"],
+      ["見ます", "みます"], ["見ない", "みない"], ["見て", "みて"], ["見た", "みた"], ["見", "み"],
+      ["聞きます", "ききます"], ["聞かない", "きかない"], ["聞いて", "きいて"], ["聞いた", "きいた"], ["聞き", "きき"],
+      ["読みます", "よみます"], ["読まない", "よまない"], ["読んで", "よんで"], ["読んだ", "よんだ"], ["読み", "よみ"],
+      ["書きます", "かきます"], ["書かない", "かかない"], ["書いて", "かいて"], ["書いた", "かいた"], ["書き", "かき"],
+      ["話します", "はなします"], ["話さない", "はなさない"], ["話して", "はなして"], ["話した", "はなした"], ["話し", "はなし"],
+      ["買います", "かいます"], ["買わない", "かわない"], ["買って", "かって"], ["買った", "かった"], ["買い", "かい"],
+      ["会います", "あいます"], ["会わない", "あわない"], ["会って", "あって"], ["会った", "あった"], ["会い", "あい"],
+      ["立ちます", "たちます"], ["立って", "たって"], ["立ち", "たち"],
+      ["入ります", "はいります"], ["入って", "はいって"], ["入り", "はいり"], ["入れます", "いれます"],
+      ["出ます", "でます"], ["出て", "でて"], ["出します", "だします"], ["出して", "だして"],
+      ["歩きます", "あるきます"], ["歩いて", "あるいて"], ["歩き", "あるき"],
+      ["走ります", "はしります"], ["走って", "はしって"],
+      ["待ちます", "まちます"], ["待って", "まって"], ["待たない", "またない"],
+      ["持ちます", "もちます"], ["持って", "もって"],
+      ["言います", "いいます"], ["言って", "いって"],
+      ["思います", "おもいます"], ["思って", "おもって"],
+      ["作ります", "つくります"], ["作って", "つくって"],
+      ["使います", "つかいます"], ["使って", "つかって"],
+      ["休みます", "やすみます"], ["休んで", "やすんで"], ["休み", "やすみ"],
+      // Adjectives
+      ["大きい", "おおきい"], ["大きな", "おおきな"], ["小さい", "ちいさい"], ["小さな", "ちいさな"],
+      ["高い", "たかい"], ["安い", "やすい"], ["新しい", "あたらしい"], ["古い", "ふるい"],
+      ["長い", "ながい"], ["短い", "みじかい"], ["白い", "しろい"], ["赤色", "あかいろ"],
+      ["赤い", "あかい"], ["青い", "あおい"], ["黒い", "くろい"],
+      ["多い", "おおい"], ["少ない", "すくない"], ["早い", "はやい"], ["遅い", "おそい"],
+      ["明るい", "あかるい"], ["暗い", "くらい"], ["広い", "ひろい"], ["狭い", "せまい"],
+      ["重い", "おもい"], ["軽い", "かるい"], ["強い", "つよい"], ["弱い", "よわい"],
+      ["近い", "ちかい"], ["遠い", "とおい"], ["良い", "いい"]
+    ];
+
+    function renderWithFurigana(text, isYomiTarget = false, skipRules = false) {
+      if (!text) return '';
+      let processed = String(text);
+      let preservedTarget = null;
+
+      // Extract Kanji Yomi target in Problem 1 so it NEVER gets spoiled
+      const match = processed.match(/<span class=['"][^'"]*underline[^'"]*['"]>([\s\S]*?)<\/span>/);
+      if (match && isYomiTarget) {
+        preservedTarget = match[0];
+        processed = processed.replace(preservedTarget, '___TARGET_TOKEN___');
+      }
+
+      if (!skipRules) {
+        // Protect existing <ruby>...</ruby> blocks and HTML tags so FURIGANA_RULES never double-wraps them
+        const protectedTokens = [];
+        const protect = (str) => {
+          const idx = protectedTokens.length;
+          protectedTokens.push(str);
+          return `\uE000T${idx}\uE001`;
+        };
+        processed = processed.replace(/<ruby>[\s\S]*?<\/ruby>|<[^>]+>/g, protect);
+
+        for (const [k, v] of FURIGANA_RULES) {
+          if (processed.includes(k)) {
+            const parts = processed.split(k);
+            processed = parts.join(protect(`<ruby>${k}<rt>${v}</rt></ruby>`));
+          }
+        }
+
+        for (let i = protectedTokens.length - 1; i >= 0; i--) {
+          processed = processed.replaceAll(`\uE000T${i}\uE001`, protectedTokens[i]);
+        }
+      }
+
+      if (preservedTarget) {
+        processed = processed.replace('___TARGET_TOKEN___', preservedTarget);
+      }
+
+      return processed;
+    }
+
+    function toggleFurigana() {
+      const isOff = document.body.classList.toggle('furi-off');
+      const badge = document.getElementById('furiStatusBadge');
+      if (isOff) {
+        badge.innerText = 'OFF';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-700 text-slate-400 border border-slate-600';
+        localStorage.setItem('sensei_furigana', 'off');
+      } else {
+        badge.innerText = 'ON';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        localStorage.setItem('sensei_furigana', 'on');
+      }
+    }
+
+    function initFurigana() {
+      const saved = localStorage.getItem('sensei_furigana');
+      const badge = document.getElementById('furiStatusBadge');
+      if (saved === 'off') {
+        document.body.classList.add('furi-off');
+        if (badge) {
+          badge.innerText = 'OFF';
+          badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-700 text-slate-400 border border-slate-600';
+        }
+      } else {
+        document.body.classList.remove('furi-off');
+        if (badge) {
+          badge.innerText = 'ON';
+          badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        }
+      }
+    }
+
+    function renderCurrentQuestion() {
+      if (['kotoba', 'pemahaman', 'kanji', 'kanji_quiz', 'kanji_n5', 'kanji_n4', 'anki'].includes(currentExamMode)) return;
+      if (!currentQuestions || currentQuestions.length === 0) return;
+      const q = currentQuestions[currentQuestionIdx];
+      currentSection = q.sec;
+      updateSectionTabs();
+
+      const container = document.getElementById('questionContainer');
+      const secTitles = (currentExamMode === 'ssw_peternakan') ? {
+        k3_bio: 'Bagian 1: K3 &amp; Biosekuriti Kandang (安全衛生・防疫管理)',
+        sapi_perah: 'Bagian 2: Sapi Perah &amp; Pemerahan (酪農・搾乳)',
+        sapi_potong: 'Bagian 3: Sapi Potong &amp; Penggemukan (肉牛・肥育)',
+        babi: 'Bagian 4: Peternakan Babi (養豚管理)',
+        unggas: 'Bagian 5: Peternakan Unggas (養鶏・採卵/ブロイラー)',
+        istilah_kerja: 'Bagian 6: Istilah Kerja Bahasa Jepang (現場用語・指示)'
+      } : (currentExamMode === 'jft_a2') ? {
+        moji: 'Bagian 1: 文字・語彙 (Moji &amp; Goi)',
+        kaiwa: 'Bagian 2: 会話・表現 (Kaiwa &amp; Hyougen)',
+        bunpou: 'Bagian 2: 会話・表現 (Kaiwa &amp; Hyougen)',
+        choukai: 'Bagian 3: 聴解 (Choukai)',
+        dokkai: 'Bagian 4: 読解 (Dokkai)'
+      } : {
+        moji: 'Bagian 1: 文字・語彙 (Moji &amp; Goi)',
+        bunpou: 'Bagian 2: 文法・読解 (Bunpou &amp; Dokkai)',
+        dokkai: 'Bagian 2: 文法・読解 (Dokkai)',
+        choukai: 'Bagian 3: 聴解 (Choukai)'
+      };
+
+      let choukaiAudioHtml = '';
+      if (q.sec === 'choukai') {
+        let audioSrc = q.audio_file || q.audio || `./audio/cbt_c${String(currentQuestionIdx % 48 + 1).padStart(2, '0')}.mp3`;
+        if (audioSrc.startsWith('/audio/')) audioSrc = '.' + audioSrc;
+        const illustrationHtml = (currentExamMode !== 'jft_a2' && typeof window.getChoukaiIllustration === 'function')
+          ? window.getChoukaiIllustration(q, currentQuestionIdx)
+          : '';
+        const hasScript = Boolean(q.script_html || q.script || q.audio_text);
+        const scriptDisplayHtml = q.script_html
+          ? q.script_html
+          : `<div class="p-3 bg-slate-900/90 rounded-xl border border-slate-700 text-sm text-sky-200 nihongo whitespace-pre-line leading-relaxed">${renderWithFurigana(q.script || q.audio_text || '', false)}</div>`;
+
+        choukaiAudioHtml = `
+          <div class="bg-slate-950/85 p-4 rounded-xl border border-blue-500/40 space-y-3 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-sky-400 flex items-center gap-1.5">
+                <span>🔊 Audio Choukai Jepang Asli (Neural HD)</span>
+              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="setChoukaiSpeed('audio_${q.id}', 0.8)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-bold">0.8x Lambat</button>
+                <button onclick="setChoukaiSpeed('audio_${q.id}', 1.0)" class="px-2 py-1 rounded-lg bg-sky-600/40 hover:bg-sky-600 border border-sky-500/40 text-sky-200 text-[11px] font-bold">1.0x Normal</button>
+                <button onclick="playNativeSpeech('${encodeURIComponent(q.script || q.audio_text || q.q)}')" class="px-2.5 py-1 rounded-lg bg-blue-600/60 hover:bg-blue-600 text-white text-[11px] font-semibold">🗣️ Cadangan TTS</button>
+              </div>
+            </div>
+
+            <audio id="audio_${q.id}" controls preload="metadata" class="w-full h-10 rounded-lg shadow-inner bg-slate-900">
+              <source src="${audioSrc}" type="audio/mpeg">
+              Browser tidak mendukung pemutar audio.
+            </audio>
+
+            ${hasScript ? `
+              <div class="pt-1 border-t border-slate-800/80">
+                <button id="btnToggleScript_${q.id}" onclick="toggleChoukaiScript('${q.id}')" class="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5">
+                  <span>👁️ Lihat Naskah Audio (Tersembunyi agar latihan dengar asli)</span>
+                </button>
+                <div id="choukaiScriptBox_${q.id}" class="hidden mt-2">
+                  ${scriptDisplayHtml}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          ${illustrationHtml}
+        `;
+      }
+
+      let sswIllustrationHtml = '';
+      if (currentExamMode === 'ssw_peternakan' && typeof window.getSswIllustration === 'function') {
+        sswIllustrationHtml = window.getSswIllustration(q, currentQuestionIdx);
+      }
+
+      let optsHtml = '';
+      q.opts.forEach((opt, idx) => {
+        const isSelected = userAnswers[q.id] === idx;
+        const letter = ['A', 'B', 'C', 'D'][idx];
+        const activeClass = isSelected ? 'border-blue-500 bg-blue-500/15 text-white shadow-md' : 'border-slate-800 bg-slate-950/50 text-slate-300 hover:border-slate-700 hover:bg-slate-900';
+        
+        optsHtml += `
+          <div onclick="selectAnswer(${q.id}, ${idx})" class="p-3.5 md:p-4 rounded-xl border-2 ${activeClass} cursor-pointer transition-all flex items-center gap-3 active:scale-[0.99]">
+            <span class="w-7 h-7 rounded-lg ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'} flex items-center justify-center font-bold text-xs shrink-0">${letter}</span>
+            <span class="text-sm md:text-base nihongo font-medium">${renderWithFurigana(opt, false, Boolean(q.mondai && q.mondai.includes("漢字の表記")))}</span>
+          </div>
+        `;
+      });
+
+      const isFlagged = flaggedQuestions.has(q.id);
+      document.getElementById('flagIcon').innerText = isFlagged ? '🚩' : '🏳️';
+      document.getElementById('flagText').innerText = isFlagged ? 'Tersimpan Ragu-Ragu' : 'Tandai Ragu-Ragu';
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+            ${secTitles[q.sec] || q.sec.toUpperCase()} · Nomor ${currentQuestionIdx + 1} dari ${currentQuestions.length}
+          </span>
+          <span class="text-xs text-amber-400 font-semibold">${q.mondai || ''}</span>
+        </div>
+
+        <div class="text-base md:text-lg text-white nihongo font-medium leading-relaxed whitespace-pre-line">${renderWithFurigana(q.q, Boolean(q.mondai && q.mondai.includes("漢字の読み方")))}</div>
+
+        ${choukaiAudioHtml}
+        ${sswIllustrationHtml}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+          ${optsHtml}
+        </div>
+      `;
+    }
+
+    function selectAnswer(qid, optIdx) {
+      userAnswers[qid] = optIdx;
+      renderCurrentQuestion();
+      renderPalette();
+      document.getElementById('progressAnswered').innerText = Object.keys(userAnswers).length;
+    }
+
+    function toggleFlagCurrentQuestion() {
+      const q = currentQuestions[currentQuestionIdx];
+      if (flaggedQuestions.has(q.id)) {
+        flaggedQuestions.delete(q.id);
+      } else {
+        flaggedQuestions.add(q.id);
+      }
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIdx < currentQuestions.length - 1) {
+        currentQuestionIdx++;
+        renderCurrentQuestion();
+        renderPalette();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderCurrentQuestion();
+        renderPalette();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuestionIdx = idx;
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function jumpToSection(sec) {
+      const targetIdx = currentQuestions.findIndex(q => {
+        if (currentExamMode === 'ssw_peternakan') {
+          if (sec === 'moji' || sec === 'k3_bio') return q.sec === 'k3_bio';
+          if (sec === 'bunpou' || sec === 'sapi') return q.sec === 'sapi_perah' || q.sec === 'sapi_potong';
+          if (sec === 'choukai' || sec === 'babi_unggas') return q.sec === 'babi' || q.sec === 'unggas';
+          if (sec === 'dokkai' || sec === 'istilah_kerja') return q.sec === 'istilah_kerja';
+        }
+        if (sec === 'bunpou') return q.sec === 'bunpou' || q.sec === 'kaiwa' || (currentExamMode !== 'jft_a2' && q.sec === 'dokkai');
+        return q.sec === sec;
+      });
+      if (targetIdx !== -1) {
+        jumpToQuestion(targetIdx);
+      }
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      let html = '';
+
+      currentQuestions.forEach((q, idx) => {
+        const isCurrent = idx === currentQuestionIdx;
+        const isAnswered = userAnswers[q.id] !== undefined;
+        const isFlagged = flaggedQuestions.has(q.id);
+
+        let bgClass = 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700';
+        if (isAnswered) {
+          bgClass = 'bg-emerald-600/25 border-emerald-500/60 text-emerald-300 font-bold';
+        }
+        if (isFlagged) {
+          bgClass = 'bg-amber-500/25 border-amber-500/60 text-amber-300 font-bold';
+        }
+        if (isCurrent) {
+          bgClass += ' ring-2 ring-blue-500 ring-offset-2 ring-offset-slate-900';
+        }
+
+        html += `
+          <button onclick="jumpToQuestion(${idx})" class="h-9 rounded-xl border text-xs flex items-center justify-center transition-all ${bgClass}">
+            ${idx + 1}
+          </button>
+        `;
+      });
+
+      grid.innerHTML = html;
+      document.getElementById('progressAnswered').innerText = Object.keys(userAnswers).length;
+    }
+
+    function setChoukaiSpeed(audioId, rate) {
+      const el = document.getElementById(audioId);
+      if (el) {
+        el.playbackRate = rate;
+        if (typeof window.showToastNotification === 'function') {
+          window.showToastNotification(`🔊 Kecepatan Audio: ${rate}x`);
+        }
+      }
+    }
+
+    function toggleChoukaiScript(qid) {
+      const box = document.getElementById('choukaiScriptBox_' + qid);
+      const btn = document.getElementById('btnToggleScript_' + qid);
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      if (btn) {
+        btn.innerHTML = isHidden
+          ? '<span>🙈 Sembunyikan Naskah Audio</span>'
+          : '<span>👁️ Lihat Naskah Audio (Tersembunyi agar latihan dengar asli)</span>';
+      }
+    }
+
+    function playNativeSpeech(encodedText) {
+      const text = decodeURIComponent(encodedText);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      } else {
+        alert("Browser Anda tidak mendukung Web Speech API.");
+      }
+    }
+
+    function submitExamPrompt() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const unanswered = currentQuestions.length - answeredCount;
+
+      let msg = "Apakah kamu yakin ingin menyelesaikan simulasi ujian ini dan menerbitkan sertifikat rapor resmi?";
+      if (unanswered > 0) {
+        msg = `Masih ada ${unanswered} soal yang belum kamu jawab! Yakin mau kumpulkan sekarang?`;
+      }
+
+      if (confirm(msg)) {
+        submitExam();
+      }
+    }
+
+    function submitExam() {
+      if (timerInterval) clearInterval(timerInterval);
+
+      if (currentExamMode === 'jft_a2') {
+        let mojiScore = 0, mojiTotal = 0;
+        let kaiwaScore = 0, kaiwaTotal = 0;
+        let choukaiScore = 0, choukaiTotal = 0;
+        let dokkaiScore = 0, dokkaiTotal = 0;
+        let examTagStats = {};
+
+        currentQuestions.forEach(q => {
+          const isCorrect = userAnswers[q.id] === q.ans;
+          const tag = q.tag || 'jft_a2';
+
+          if (!examTagStats[tag]) examTagStats[tag] = { correct: 0, total: 0 };
+          examTagStats[tag].total++;
+          if (isCorrect) examTagStats[tag].correct++;
+
+          if (q.sec === 'moji') {
+            mojiTotal++;
+            if (isCorrect) mojiScore++;
+          } else if (q.sec === 'kaiwa' || q.sec === 'bunpou') {
+            kaiwaTotal++;
+            if (isCorrect) kaiwaScore++;
+          } else if (q.sec === 'choukai') {
+            choukaiTotal++;
+            if (isCorrect) choukaiScore++;
+          } else if (q.sec === 'dokkai') {
+            dokkaiTotal++;
+            if (isCorrect) dokkaiScore++;
+          }
+        });
+
+        // Skala Resmi JFT-Basic A2: 4 Bagian x 62.5 = 250 Poin
+        const scaledMoji = Math.round((mojiScore / (mojiTotal || 1)) * 62.5);
+        const scaledKaiwa = Math.round((kaiwaScore / (kaiwaTotal || 1)) * 62.5);
+        const scaledChoukai = Math.round((choukaiScore / (choukaiTotal || 1)) * 62.5);
+        const scaledDokkai = Math.round((dokkaiScore / (dokkaiTotal || 1)) * 62.5);
+        const totalScore = scaledMoji + scaledKaiwa + scaledChoukai + scaledDokkai;
+
+        // Syarat kelulusan resmi JFT-Basic A2: Total skor >= 200 / 250 (80%)
+        const isPassed = (totalScore >= 200);
+
+        document.getElementById('certHeaderTitle').innerText = 'JFT-Basic A2 日本語基礎テスト 模擬試験 成績証明書';
+        document.getElementById('certSubtitle').innerText = '国際交流基金 (Japan Foundation) 基準 A2レベル判定 (Tokutei Ginou 1 / SSW)';
+        document.getElementById('certRow1Label').innerHTML = '1. 文字・語彙 (Moji &amp; Goi)';
+        document.getElementById('certRow1Min').innerText = '-';
+        document.getElementById('scoreMoji').innerText = `${scaledMoji} / 62.5 (${mojiScore}/${mojiTotal})`;
+
+        document.getElementById('certRow2Label').innerHTML = '2. 会話・表現 (Kaiwa &amp; Hyougen)';
+        document.getElementById('certRow2Min').innerText = '-';
+        document.getElementById('scoreBunpou').innerText = `${scaledKaiwa} / 62.5 (${kaiwaScore}/${kaiwaTotal})`;
+
+        document.getElementById('certRow3Label').innerHTML = '3. 聴解 (Choukai Listening)';
+        document.getElementById('certRow3Min').innerText = '-';
+        document.getElementById('scoreChoukai').innerText = `${scaledChoukai} / 62.5 (${choukaiScore}/${choukaiTotal})`;
+
+        const rDokkai = document.getElementById('certRowDokkai');
+        if (rDokkai) {
+          rDokkai.style.display = 'table-row';
+          document.getElementById('scoreDokkai').innerText = `${scaledDokkai} / 62.5 (${dokkaiScore}/${dokkaiTotal})`;
+        }
+        document.getElementById('scoreTotalMinLabel').innerText = 'Min. 200 / 250 (80%)';
+        document.getElementById('scoreTotal').innerText = `${totalScore} / 250`;
+
+        const passBadge = document.getElementById('certPassBadge');
+        const hanko = document.getElementById('hankoStamp');
+        const hankoTxt = document.getElementById('hankoText');
+
+        if (isPassed) {
+          passBadge.innerText = "A2 合格 (LULUS - SSW READY)";
+          passBadge.className = "font-black text-sm ml-1 text-emerald-700";
+          hanko.style.borderColor = "#dc2626";
+          hanko.style.color = "#dc2626";
+          hankoTxt.innerText = "A2合格";
+        } else {
+          passBadge.innerText = "不合格 (BELUM LULUS A2)";
+          passBadge.className = "font-black text-sm ml-1 text-red-700";
+          hanko.style.borderColor = "#991b1b";
+          hanko.style.color = "#991b1b";
+          hankoTxt.innerText = "不合格";
+        }
+
+        const earnedXp = (totalScore * 4) + (isPassed ? 300 : 100);
+        document.getElementById('certXpEarned').innerText = `+${earnedXp} XP Ditambahkan ke Akun!`;
+
+        saveExamToStorage({
+          date: new Date().toISOString(),
+          mode: 'jft_a2',
+          level: 'jft_a2',
+          moji: scaledMoji,
+          bunpou: scaledKaiwa,
+          choukai: scaledChoukai,
+          dokkai: scaledDokkai,
+          total: totalScore,
+          passed: isPassed,
+          xp: earnedXp,
+          tags: examTagStats
+        });
+
+        renderExplanations();
+        document.getElementById('resultModal').classList.remove('hidden');
+        return;
+      }
+
+      if (currentExamMode === 'ssw_peternakan') {
+        let correctCount = 0;
+        let totalCount = currentQuestions.length || 50;
+        let secScores = {
+          k3_bio: { correct: 0, total: 0, title: "1. K3 &amp; Biosekuriti (防疫・安全衛生)" },
+          sapi: { correct: 0, total: 0, title: "2. Manajemen Sapi (Perah &amp; Daging)" },
+          ternak_lain: { correct: 0, total: 0, title: "3. Babi &amp; Unggas (養豚・養鶏)" },
+          istilah_kerja: { correct: 0, total: 0, title: "4. Istilah Kerja Jepang (現場用語)" }
+        };
+        let examTagStats = {};
+
+        currentQuestions.forEach(q => {
+          const isCorrect = userAnswers[q.id] === q.ans;
+          const tag = q.tag || q.sec || 'ssw_peternakan';
+
+          if (!examTagStats[tag]) examTagStats[tag] = { correct: 0, total: 0 };
+          examTagStats[tag].total++;
+          if (isCorrect) {
+            examTagStats[tag].correct++;
+            correctCount++;
+          }
+
+          if (q.sec === 'k3_bio') {
+            secScores.k3_bio.total++;
+            if (isCorrect) secScores.k3_bio.correct++;
+          } else if (q.sec === 'sapi_perah' || q.sec === 'sapi_potong') {
+            secScores.sapi.total++;
+            if (isCorrect) secScores.sapi.correct++;
+          } else if (q.sec === 'babi' || q.sec === 'unggas') {
+            secScores.ternak_lain.total++;
+            if (isCorrect) secScores.ternak_lain.correct++;
+          } else if (q.sec === 'istilah_kerja') {
+            secScores.istilah_kerja.total++;
+            if (isCorrect) secScores.istilah_kerja.correct++;
+          }
+        });
+
+        const totalScore = Math.round((correctCount / (totalCount || 1)) * 100);
+        // Standar Resmi Kelulusan SSW Pertanian/Peternakan: Minimal 60% (60/100)
+        const isPassed = (totalScore >= 60);
+
+        document.getElementById('certHeaderTitle').innerText = 'SSW 畜産農業技能測定試験 模擬試験 成績証明書';
+        document.getElementById('certSubtitle').innerText = '全国農業会議所 (NCA) 基準 畜産農業1号 技能評価 (Agriculture Skill Assessment Test - Livestock Farming)';
+        document.getElementById('certRow1Label').innerHTML = secScores.k3_bio.title;
+        document.getElementById('certRow1Min').innerText = '-';
+        document.getElementById('scoreMoji').innerText = `${secScores.k3_bio.correct} / ${secScores.k3_bio.total} Soal`;
+
+        document.getElementById('certRow2Label').innerHTML = secScores.sapi.title;
+        document.getElementById('certRow2Min').innerText = '-';
+        document.getElementById('scoreBunpou').innerText = `${secScores.sapi.correct} / ${secScores.sapi.total} Soal`;
+
+        document.getElementById('certRow3Label').innerHTML = secScores.ternak_lain.title;
+        document.getElementById('certRow3Min').innerText = '-';
+        document.getElementById('scoreChoukai').innerText = `${secScores.ternak_lain.correct} / ${secScores.ternak_lain.total} Soal`;
+
+        const rDokkai = document.getElementById('certRowDokkai');
+        if (rDokkai) {
+          rDokkai.style.display = 'table-row';
+          const dokkaiLbl = document.getElementById('certRow4Label');
+          if (dokkaiLbl) dokkaiLbl.innerHTML = secScores.istilah_kerja.title;
+          document.getElementById('scoreDokkai').innerText = `${secScores.istilah_kerja.correct} / ${secScores.istilah_kerja.total} Soal`;
+        }
+        document.getElementById('scoreTotalMinLabel').innerText = 'Min. 60 / 100 (60%)';
+        document.getElementById('scoreTotal').innerText = `${totalScore} / 100 (${correctCount}/${totalCount} Benar)`;
+
+        const passBadge = document.getElementById('certPassBadge');
+        const hanko = document.getElementById('hankoStamp');
+        const hankoTxt = document.getElementById('hankoText');
+
+        if (isPassed) {
+          passBadge.innerText = "合格 (LULUS SSW PETERNAKAN)";
+          passBadge.className = "font-black text-sm ml-1 text-emerald-700";
+          hanko.style.borderColor = "#dc2626";
+          hanko.style.color = "#dc2626";
+          hankoTxt.innerText = "合格";
+        } else {
+          passBadge.innerText = "不合格 (BELUM LULUS SSW)";
+          passBadge.className = "font-black text-sm ml-1 text-red-700";
+          hanko.style.borderColor = "#991b1b";
+          hanko.style.color = "#991b1b";
+          hankoTxt.innerText = "不合格";
+        }
+
+        const earnedXp = (totalScore * 5) + (isPassed ? 350 : 100);
+        document.getElementById('certXpEarned').innerText = `+${earnedXp} XP Ditambahkan ke Akun!`;
+
+        saveExamToStorage({
+          date: new Date().toISOString(),
+          mode: 'ssw_peternakan',
+          level: 'ssw_peternakan',
+          k3_bio: secScores.k3_bio.correct,
+          sapi: secScores.sapi.correct,
+          ternak_lain: secScores.ternak_lain.correct,
+          istilah_kerja: secScores.istilah_kerja.correct,
+          total: totalScore,
+          passed: isPassed,
+          xp: earnedXp,
+          tags: examTagStats
+        });
+
+        renderExplanations();
+        document.getElementById('resultModal').classList.remove('hidden');
+        return;
+      }
+
+      // Standar NAT-TEST 5Q
+      const rDokkai = document.getElementById('certRowDokkai');
+      if (rDokkai) rDokkai.style.display = 'none';
+      document.getElementById('certHeaderTitle').innerText = '日本語 NAT-TEST 5Q 模擬試験 成績証明書';
+      document.getElementById('certRow1Label').innerHTML = '1. 文字・語彙 (Moji &amp; Goi)';
+      document.getElementById('certRow1Min').innerText = '15 / 60 (25%)';
+      document.getElementById('certRow2Label').innerHTML = '2. 文法・読解 (Bunpou &amp; Dokkai)';
+      document.getElementById('certRow2Min').innerText = '15 / 60 (25%)';
+      document.getElementById('certRow3Label').innerHTML = '3. 聴解 (Choukai Audio)';
+      document.getElementById('certRow3Min').innerText = '15 / 60 (25%)';
+      document.getElementById('scoreTotalMinLabel').innerText = 'Min. 90 / 180 (50%)';
+
+      let mojiScore = 0, mojiTotal = 0;
+      let bunpouScore = 0, bunpouTotal = 0;
+      let choukaiScore = 0, choukaiTotal = 0;
+      let examTagStats = {};
+
+      currentQuestions.forEach(q => {
+        const isCorrect = userAnswers[q.id] === q.ans;
+        const tag = q.tag || 'general_grammar';
+
+        if (!examTagStats[tag]) examTagStats[tag] = { correct: 0, total: 0 };
+        examTagStats[tag].total++;
+        if (isCorrect) examTagStats[tag].correct++;
+
+        if (q.sec === 'moji') {
+          mojiTotal++;
+          if (isCorrect) mojiScore++;
+        } else if (q.sec === 'bunpou' || q.sec === 'dokkai') {
+          bunpouTotal++;
+          if (isCorrect) bunpouScore++;
+        } else if (q.sec === 'choukai') {
+          choukaiTotal++;
+          if (isCorrect) choukaiScore++;
+        }
+      });
+
+      const scaledMoji = Math.round((mojiScore / (mojiTotal || 1)) * 60) || 0;
+      const scaledBunpou = Math.round((bunpouScore / (bunpouTotal || 1)) * 60) || 0;
+      const scaledChoukai = Math.round((choukaiScore / (choukaiTotal || 1)) * 60) || 0;
+      const totalScore = scaledMoji + scaledBunpou + scaledChoukai;
+
+      // Syarat kelulusan resmi NAT-TEST:
+      // 1. Total score >= 50% (90/180)
+      // 2. Setiap seksi >= 25% (15/60)
+      const isPassed = (scaledMoji >= 15 && scaledBunpou >= 15 && scaledChoukai >= 15 && totalScore >= 90);
+
+      document.getElementById('scoreMoji').innerText = `${scaledMoji} / 60`;
+      document.getElementById('scoreBunpou').innerText = `${scaledBunpou} / 60`;
+      document.getElementById('scoreChoukai').innerText = `${scaledChoukai} / 60`;
+      document.getElementById('scoreTotal').innerText = `${totalScore} / 180`;
+
+      const passBadge = document.getElementById('certPassBadge');
+      const hanko = document.getElementById('hankoStamp');
+      const hankoTxt = document.getElementById('hankoText');
+
+      if (isPassed) {
+        passBadge.innerText = "合格 (PASSED)";
+        passBadge.className = "font-black text-sm ml-1 text-emerald-700";
+        hanko.style.borderColor = "#dc2626";
+        hanko.style.color = "#dc2626";
+        hankoTxt.innerText = "合格";
+      } else {
+        passBadge.innerText = "不合格 (FAILED)";
+        passBadge.className = "font-black text-sm ml-1 text-red-700";
+        hanko.style.borderColor = "#991b1b";
+        hanko.style.color = "#991b1b";
+        hankoTxt.innerText = "不合格";
+      }
+
+      // Calculate XP Earned
+      const earnedXp = (totalScore * 5) + (isPassed ? 250 : 50);
+      document.getElementById('certXpEarned').innerText = `+${earnedXp} XP Ditambahkan ke Akun!`;
+
+      // Save to localStorage
+      saveExamToStorage({
+        date: new Date().toISOString(),
+        mode: currentExamMode,
+        level: currentLevel,
+        moji: scaledMoji,
+        bunpou: scaledBunpou,
+        choukai: scaledChoukai,
+        total: totalScore,
+        passed: isPassed,
+        xp: earnedXp,
+        tags: examTagStats
+      });
+
+      renderExplanations();
+      document.getElementById('resultModal').classList.remove('hidden');
+    }
+
+    function saveExamToStorage(record) {
+      const data = getStorageData();
+      data.totalXp = (data.totalXp || 0) + record.xp;
+      data.todayXp = (data.todayXp || 0) + record.xp;
+      if (!data.history) data.history = [];
+      data.history.unshift(record);
+      if (data.history.length > 20) data.history.pop();
+
+      // Accumulate tag stats
+      if (!data.tagStats) data.tagStats = {};
+      for (const [tag, stat] of Object.entries(record.tags)) {
+        if (!data.tagStats[tag]) data.tagStats[tag] = { correct: 0, total: 0 };
+        data.tagStats[tag].correct += stat.correct;
+        data.tagStats[tag].total += stat.total;
+      }
+
+      saveStorageData(data);
+      checkAndUpdateDailyStreak();
+      if (typeof initFurigana === 'function') initFurigana();
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+
+    function toggleReviewExplanations() {
+      const el = document.getElementById('explanationContainer');
+      el.classList.toggle('hidden');
+    }
+
+    function renderExplanations() {
+      const container = document.getElementById('explanationContainer');
+      let html = '<h3 class="text-sm font-bold text-white border-b border-slate-700 pb-2">Kunci Jawaban &amp; Pembahasan Detail Semua Soal:</h3>';
+
+      currentQuestions.forEach((q, idx) => {
+        const userChoice = userAnswers[q.id];
+        const isCorrect = userChoice === q.ans;
+        const badge = isCorrect ? '<span class="text-emerald-400 font-bold">✅ Benar</span>' : '<span class="text-red-400 font-bold">❌ Salah</span>';
+        
+        html += `
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-300">Soal #${idx + 1} (${q.sec.toUpperCase()}) - ${q.mondai || ''}</span>
+              ${badge}
+            </div>
+            <div class="text-slate-200 nihongo">${renderWithFurigana(q.q)}</div>
+            <div class="text-slate-400">Kunci: <b class="text-emerald-400">${q.opts[q.ans]}</b> | Jawaban Kamu: <b>${userChoice !== undefined ? q.opts[userChoice] : '(Tidak dijawab)'}</b></div>
+            <div class="text-slate-300 bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 leading-relaxed">${q.exp}</div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function restartExamWithNewQuestions() {
+      closeResultModal();
+      randomizeFreshExam();
+    }
+
+    // DASHBOARD & OTAK AI ENGINE
+    const TAG_DESCRIPTIONS = {
+      particle_de: "Partikel Tempat Aksi & Sarana Alat (で)",
+      particle_ni: "Partikel Titik Waktu & Tujuan Gerak (に)",
+      particle_wo: "Partikel Objek Langsung (を)",
+      particle_to: "Partikel Bersama Orang Lain / Penghubung Benda (と)",
+      particle_kara_made: "Rentang Awal-Akhir Waktu/Tempat (から〜まで)",
+      particle_mo: "Partikel Penegas / Penolakan Mutlak (も)",
+      particle_wa_ga: "Partikel Subjek Karakteristik & Keberadaan (が)",
+      grammar_te_form: "Pola Konjugasi Bentuk-Te (てください, てもいい, てはいけない, ている)",
+      grammar_nai_form: "Pola Konjugasi Bentuk-Nai (ないでください, なければなりません)",
+      grammar_ta_form: "Pola Bentuk-Ta Pengalaman & Daftar Aksi (たことがある, たり〜たり)",
+      grammar_dict_form: "Pola Bentuk Kamus Kemampuan & Sebelum (ことができる, まえに)",
+      grammar_motion_purpose: "Pola Tujuan Pergi (Masu-stem + に行く)",
+      grammar_adjective: "Perubahan & Penyambung Kata Sifat (くて, くない, で)",
+      grammar_star_assembly: "Penyusunan Struktur Urutan Kalimat Bintang (★)",
+      grammar_passage: "Pemahaman Tata Bahasa Paragraf Rumpang",
+      kanji_nature: "Kanji Alam & Elemen (山, 川, 水, 火, 木, 土, 天気)",
+      kanji_calendar: "Kanji Kalender & Tanggal Khusus (一日, 八日, 四日, 二十日)",
+      kanji_time: "Kanji Satuan Waktu (時, 分, 午前, 午後, 今週, 去年)",
+      kanji_numbers: "Kanji Angka & Bilangan Besar (百, 千, 万)",
+      kanji_people: "Kanji Hubungan Manusia & Keluarga (父, 母, 兄, 姉, 先生, 学生)",
+      kanji_directions: "Kanji Posisi Arah & Gerbang (右, 左, 上, 下, 北, 南, 東, 西)",
+      kanji_society: "Kanji Kehidupan Publik (駅, 電車, 車, 病院, 銀行, 店)",
+      vocab_food: "Kosakata Makanan, Minuman & Bumbu",
+      vocab_counters: "Penghitung Satuan Benda (本, 枚, 匹, 冊, 台, 個, 杯)",
+      vocab_adverbs: "Kata Keterangan Frekuensi & Kondisi (いつも, あまり, ぜんぜん, もう, まだ)",
+      vocab_clothing: "Pakaian & Kata Kerja Memakai (着る, 履く, かぶる, かける)",
+      vocab_house: "Peralatan Rumah Tangga & Rutinitas Harian",
+      vocab_station: "Stasiun, Transportasi & Fasilitas Umum",
+      vocab_ruigi: "Padanan Kata & Kalimat Bersinonim",
+      dokkai_short: "Membaca Pesan Singkat, Memo & Email",
+      dokkai_notice: "Membaca Pengumuman Publik & Aturan",
+      dokkai_info: "Pencarian Informasi Jadwal Kereta & Tarif",
+      choukai_kadai: "Choukai Pemahaman Tugas Tindakan Selanjutnya",
+      choukai_point: "Choukai Pemahaman Poin Inti & Alasan",
+      choukai_hatsuwa: "Choukai Ungkapan Situasi Bergambar",
+      choukai_sokutou: "Choukai Respon Spontan Langsung"
+    };
+
+    function openDashboardModal() {
+      const data = getStorageData();
+      
+      document.getElementById('dashCountdown').innerText = `${getDaysUntilTarget()} Hari`;
+      document.getElementById('dashStreak').innerText = `🔥 ${data.streak || 1} Hari`;
+      document.getElementById('dashXp').innerText = `${(data.totalXp || 0).toLocaleString()} XP`;
+      document.getElementById('dashTodayXp').innerText = `+${data.todayXp || 0} XP Hari Ini`;
+
+      // Diagnostic Analysis
+      const tagStats = data.tagStats || {};
+      const strengths = [];
+      const weaknesses = [];
+
+      for (const [tag, stat] of Object.entries(tagStats)) {
+        if (stat.total >= 2) {
+          const acc = Math.round((stat.correct / stat.total) * 100);
+          const tagDesc = TAG_DESCRIPTIONS[tag] || tag;
+          if (acc >= 75) {
+            strengths.push({ tag, desc: tagDesc, acc, ...stat });
+          } else if (acc < 65) {
+            weaknesses.push({ tag, desc: tagDesc, acc, ...stat });
+          }
+        }
+      }
+
+      strengths.sort((a, b) => b.acc - a.acc);
+      weaknesses.sort((a, b) => a.acc - b.acc);
+
+      // Render Strengths
+      const strContainer = document.getElementById('aiStrengthsContainer');
+      if (strengths.length > 0) {
+        strContainer.innerHTML = strengths.slice(0, 4).map(s => `
+          <div class="flex items-center justify-between bg-emerald-900/20 p-2 rounded-lg border border-emerald-500/20">
+            <span class="font-bold text-emerald-300">${s.desc}</span>
+            <span class="font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">${s.acc}% Akurat (${s.correct}/${s.total})</span>
+          </div>
+        `).join('');
+      } else {
+        strContainer.innerHTML = `<p class="text-slate-400 italic">Belum ada domain di atas 75%. Terus perbanyak latihan drill harian!</p>`;
+      }
+
+      // Render Weaknesses
+      const weakContainer = document.getElementById('aiWeaknessesContainer');
+      if (weaknesses.length > 0) {
+        weakContainer.innerHTML = weaknesses.slice(0, 4).map(w => `
+          <div class="bg-rose-900/20 p-2.5 rounded-lg border border-rose-500/20 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-rose-300">${w.desc}</span>
+              <span class="font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">${w.acc}% Akurat (${w.correct}/${w.total})</span>
+            </div>
+            <p class="text-[11px] text-slate-300">⚠️ Perhatian: Hindari buru-buru menjawab domain ini. Pelajari ulang perbedaannya di modul pembahasan.</p>
+          </div>
+        `).join('');
+      } else {
+        weakContainer.innerHTML = `<p class="text-slate-400 italic">Bagus! Tidak ada titik lemah kritis di bawah 65% saat ini.</p>`;
+      }
+
+      // Calculate Pass Rate
+      let passRateText = "--%";
+      let passZoneText = "Mulai Ujian Pertama";
+      let passColor = "text-slate-400";
+
+      if (data.history && data.history.length > 0) {
+        const passedCount = data.history.filter(h => h.passed).length;
+        const recentHistory = data.history.slice(0, 5);
+        const avgScore = Math.round(recentHistory.reduce((acc, h) => acc + h.total, 0) / recentHistory.length);
+        
+        let estRate = Math.min(95, Math.round((avgScore / 180) * 100));
+        if (avgScore >= 135) estRate = Math.max(88, estRate);
+        else if (avgScore >= 100) estRate = Math.max(68, estRate);
+        else estRate = Math.min(50, estRate);
+
+        passRateText = `${estRate}%`;
+        if (estRate >= 80) {
+          passZoneText = "Zona Hijau (Peluang Sangat Tinggi)";
+          passColor = "text-emerald-400";
+        } else if (estRate >= 60) {
+          passZoneText = "Zona Kuning (Cukup Siap)";
+          passColor = "text-amber-400";
+        } else {
+          passZoneText = "Zona Merah (Harus Digojlok)";
+          passColor = "text-rose-400";
+        }
+      }
+
+      const passRateEl = document.getElementById('dashPassRate');
+      passRateEl.innerText = passRateText;
+      passRateEl.className = `text-lg font-black ${passColor}`;
+      document.getElementById('dashPassZone').innerText = passZoneText;
+
+      // Render Prescription
+      const presContainer = document.getElementById('aiPrescriptionContainer');
+      const topWeak = weaknesses.length > 0 ? weaknesses[0].desc : "Partikel dan Kanji Kalender";
+      presContainer.innerHTML = `
+        <div class="space-y-1.5 text-xs text-slate-200">
+          <div class="flex items-start gap-2">
+            <span class="font-bold text-purple-400">1.</span>
+            <span>Fokuskan latihan 30 menit ke depan pada domain terlemahmu: <b>${topWeak}</b>.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="font-bold text-purple-400">2.</span>
+            <span>Ulangi audio <b>Choukai (Soal #25 s/d #48)</b> minimal 1 kali putar tanpa melihat teks agar telinga terbiasa intonasi asli penutur Jepang.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="font-bold text-purple-400">3.</span>
+            <span>Pertahankan Streak belajar harian untuk menjaga memori jangka panjang hingga <b>13 Desember 2026</b>.</span>
+          </div>
+        </div>
+      `;
+
+      // Render History Table
+      const historyBody = document.getElementById('examHistoryBody');
+      if (data.history && data.history.length > 0) {
+        historyBody.innerHTML = data.history.map(h => {
+          const d = new Date(h.date);
+          const dateStr = `${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+          const badge = h.passed ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">LULUS</span>' : '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold text-[10px]">GAGAL</span>';
+          return `
+            <tr class="hover:bg-slate-900/50 transition-colors">
+              <td class="p-3 text-slate-400">${dateStr}</td>
+              <td class="p-3 uppercase font-medium text-slate-300">${h.mode}</td>
+              <td class="p-3 font-semibold">${h.moji}</td>
+              <td class="p-3 font-semibold">${h.bunpou}</td>
+              <td class="p-3 font-semibold">${h.choukai}</td>
+              <td class="p-3 font-black text-white">${h.total}</td>
+              <td class="p-3">${badge}</td>
+              <td class="p-3 text-purple-400 font-bold">+${h.xp}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        historyBody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500 italic">Belum ada riwayat ujian yang tersimpan.</td></tr>`;
+      }
+
+      document.getElementById('dashboardModal').classList.remove('hidden');
+    }
+
+    function closeDashboardModal() {
+      document.getElementById('dashboardModal').classList.add('hidden');
+    }
+
+    function clearHistoryConfirm() {
+      if (confirm("Apakah kamu yakin ingin mereset seluruh riwayat ujian dan statistik kelemahan? (Streak dan total XP akan di-reset)")) {
+        localStorage.removeItem(STORAGE_KEY);
+        checkAndUpdateDailyStreak();
+      if (typeof initFurigana === 'function') initFurigana();
+        openDashboardModal();
+      }
+    }
+
+    // Inisialisasi awal saat halaman dibuka
+    window.onload = function() {
+      checkAndUpdateDailyStreak();
+      if (typeof initFurigana === 'function') initFurigana();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const examParam = urlParams.get('exam') || urlParams.get('mode');
+      if (urlParams.get('user')) {
+        const uName = decodeURIComponent(urlParams.get('user'));
+        const pName = document.getElementById('participantName');
+        const cName = document.getElementById('certName');
+        if (pName) pName.innerText = uName;
+        if (cName) cName.innerText = uName;
+      }
+
+      if (examParam === 'ssw_peternakan' || examParam === 'peternakan' || examParam === 'ssw') {
+        switchExamMode('ssw_peternakan');
+      } else if (examParam === 'jft_a2' || examParam === 'jft') {
+        switchExamMode('jft_a2');
+      } else if (examParam === 'kanji_n5') {
+        switchExamMode('kanji_n5');
+      } else if (examParam === 'kanji_n4') {
+        switchExamMode('kanji_n4');
+      } else if (examParam === 'dokkai' || examParam === 'dokkai_daily') {
+        switchExamMode('dokkai_daily');
+      } else if (examParam === 'shukudai' || examParam === 'pr' || examParam === 'sakubun') {
+        switchExamMode('shukudai');
+      } else if (examParam === 'choukai') {
+        switchExamMode('choukai');
+      } else if (examParam === 'bunpou_daily' || examParam === 'bunpou') {
+        switchExamMode('bunpou_daily');
+      } else if (examParam === 'kotoba' || examParam === 'kotoba_daily') {
+        switchExamMode('kotoba');
+      } else if (examParam === 'kanji' || examParam === 'kanji_flashcard') {
+        switchExamMode('kanji');
+      } else if (examParam === 'pemahaman') {
+        switchExamMode('pemahaman');
+      } else if (examParam === 'anki' || examParam === 'srs') {
+        switchExamMode('anki');
+      } else {
+        randomizeFreshExam();
+        updateHeaderBadges();
+      }
+
+      const now = new Date();
+      const bulanId = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      document.getElementById('certExamDate').innerText = `${now.getDate()} ${bulanId[now.getMonth()]} ${now.getFullYear()}`;
+    };
+  </script>
+</body>
+</html>
